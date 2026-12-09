@@ -394,28 +394,38 @@ export class IsoRenderer {
   _renderLavaSurge(ctx, camera, surge, animTime) {
     const pos = camera.worldToScreen(surge.wx, surge.wy, 0);
     const z = camera.zoom;
-    const rx = 28 * z;
-    const ry = 14 * z;
+    const pulse = surge.state === 'SURGE' ? 0.92 + 0.12 * Math.sin(animTime * 10) : 1;
+    const rx = 28 * z * pulse;
+    const ry = 14 * z * pulse;
 
-    let color = 'rgba(255, 130, 50, 0.35)';
+    let color = 'rgba(255, 130, 50, 0.38)';
+    let fill = 'rgba(255, 100, 36, 0.08)';
     if (surge.state === 'WARNING') {
-      color = Math.sin(animTime * 12) > 0 ? 'rgba(255, 180, 60, 0.8)' : 'rgba(255, 90, 40, 0.6)';
+      const flash = Math.sin(animTime * 12) > 0;
+      color = flash ? 'rgba(255, 180, 60, 0.85)' : 'rgba(255, 90, 40, 0.65)';
+      fill = 'rgba(255, 140, 40, 0.22)';
     } else if (surge.state === 'SURGE') {
-      color = 'rgba(255, 70, 30, 0.9)';
+      color = 'rgba(255, 70, 30, 0.92)';
+      fill = 'rgba(255, 65, 24, 0.42)';
     } else if (surge.state === 'COOLING') {
-      color = 'rgba(110, 193, 255, 0.65)';
+      color = 'rgba(110, 193, 255, 0.72)';
+      fill = 'rgba(90, 165, 225, 0.18)';
     }
+
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.ellipse(pos.x, pos.y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.strokeStyle = color;
     ctx.lineWidth = 2.5 * z;
-    ctx.beginPath();
-    ctx.ellipse(pos.x, pos.y, rx, ry, 0, 0, Math.PI * 2);
     ctx.stroke();
 
+    const rem = Math.max(0, (surge.stateDuration || 0) - (surge.stateTimer || 0)).toFixed(1);
     ctx.textAlign = 'center';
     ctx.fillStyle = color;
     ctx.font = `700 ${Math.max(10, Math.round(10 * z))}px Consolas, "Courier New", monospace`;
-    ctx.fillText(`SURGE: ${surge.state}`, pos.x, pos.y - 16 * z);
+    ctx.fillText(`SURGE: ${surge.state} (${rem}s)`, pos.x, pos.y - 16 * z);
   }
 
   _renderBasaltVent(ctx, camera, vent, animTime) {
