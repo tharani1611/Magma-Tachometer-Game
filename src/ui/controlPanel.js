@@ -52,7 +52,14 @@ export class ControlPanel {
     return true;
   }
 
-  render(ctx, { stationInteraction, playerController, stationManager, pointer }) {
+  render(ctx, {
+    stationInteraction,
+    playerController,
+    stationManager,
+    machineManager = null,
+    rpmController = null,
+    pointer,
+  }) {
     this.hitRegions = [];
     const { X, Y, W, H } = PANEL;
 
@@ -154,7 +161,9 @@ export class ControlPanel {
     }
 
     // Mini Tachometer & Machine State Readout
-    this._renderTachometerReadout(ctx, selected, X + 18, Y + 120, W - 36);
+    const flywheel = machineManager?.flywheelSystem?.getFlywheel(selected.id) || null;
+    const maxRpm = rpmController?.maxRpm || 1300;
+    this._renderTachometerReadout(ctx, selected, X + 18, Y + 120, W - 36, flywheel, maxRpm);
 
     // Power Activate / Deactivate Button
     const pwrX = X + 18;
@@ -226,42 +235,66 @@ export class ControlPanel {
     ctx.restore();
   }
 
-  _renderTachometerReadout(ctx, machine, x, y, w) {
+  _renderTachometerReadout(ctx, machine, x, y, w, flywheel = null, maxRpm = 1300) {
     ctx.fillStyle = 'rgba(28, 17, 12, 0.85)';
     ctx.fillRect(x, y, w, 84);
     ctx.strokeStyle = 'rgba(186, 124, 68, 0.38)';
     ctx.strokeRect(x, y, w, 84);
 
-    // Mini Tachometer Dial
+    const liveRpm = flywheel ? Math.round(flywheel.currentRpm) : machine.rpmPreview;
+    const targetDrive = flywheel ? Math.round(flywheel.targetDriveRpm) : machine.rpmPreview;
+
+    // Mini Tachometer Dial (calibrated 0..maxRpm)
     const cx = x + 44;
     const cy = y + 48;
     const r = 28;
-    ctx.strokeStyle = '#8a562d';
+    ctx.strokeStyle = '#4e301c';
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(cx, cy, r, Math.PI * 0.85, Math.PI * 2.15);
     ctx.stroke();
 
-    const norm = Math.min(1, machine.rpmPreview / 3600);
+    // Safe green range arc (400-800 RPM)
+    const aMin = Math.PI * 0.85 + (400 / maxRpm) * (Math.PI * 1.3);
+    const aMax = Math.PI * 0.85 + (800 / maxRpm) * (Math.PI * 1.3);
+    ctx.strokeStyle = 'rgba(126, 231, 135, 0.65)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, aMin, aMax);
+    ctx.stroke();
+
+    const norm = Math.max(0, Math.min(1, liveRpm / maxRpm));
     const needleAngle = Math.PI * 0.85 + norm * (Math.PI * 1.3);
-    ctx.strokeStyle = machine.active ? '#ff7b39' : '#7a5a49';
+    ctx.strokeStyle =
+      liveRpm >= 1000
+        ? '#ff5f56'
+        : liveRpm >= 400 && liveRpm <= 800
+          ? '#7ee787'
+          : liveRpm > 0
+            ? '#ffbe73'
+            : '#7a5a49';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + Math.cos(needleAngle) * (r - 4), cy + Math.sin(needleAngle) * (r - 4));
     ctx.stroke();
 
+    ctx.fillStyle = '#f0b66d';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.textAlign = 'left';
     ctx.fillStyle = '#f0b66d';
     ctx.font = '700 13px "Segoe UI", system-ui, sans-serif';
     ctx.fillText(machine.name, x + 86, y + 24);
 
-    ctx.fillStyle = machine.active ? '#7ee787' : '#e6d2c0';
+    ctx.fillStyle = liveRpm > 0 ? '#7ee787' : '#e6d2c0';
     ctx.font = '600 12px Consolas, "Courier New", monospace';
-    ctx.fillText(`Status: ${machine.status} | Preview: ${machine.rpmPreview} RPM`, x + 86, y + 46);
+    ctx.fillText(`Live: ${liveRpm} RPM | Drive: ${targetDrive}`, x + 86, y + 46);
     ctx.fillStyle = '#bfa188';
     ctx.fillText(
-      `Shaft: ${machine.active ? 'COUPLED' : 'IDLE'} | Flywheel: ${machine.active ? 'SPINNING' : 'STOPPED'}`,
+      `State: ${machine.status} | Flywheel: ${liveRpm > 1 ? 'SPINNING' : 'STOPPED'}`,
       x + 86,
       y + 66
     );

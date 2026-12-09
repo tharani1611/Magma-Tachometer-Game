@@ -458,6 +458,8 @@ export class IsoRenderer {
         stationInteraction: sceneData.stationInteraction,
         playerController: sceneData.player,
         stationManager: sceneData.stationManager,
+        machineManager: sceneData.machineManager,
+        rpmController: sceneData.governance?.rpmController || null,
         pointer: context.input.pointer,
       });
     }
