@@ -19,6 +19,7 @@ export class AudioManager {
     this.maxConcurrentVoices = 10;
 
     this.ambienceNode = null;
+    this.ambienceSubNode = null;
     this.ambienceGain = null;
     this.currentAmbienceLevel = null;
   }
@@ -103,40 +104,52 @@ export class AudioManager {
 
     try {
       const osc = ctx.createOscillator();
+      const subOsc = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
       const gain = ctx.createGain();
 
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(freq, ctx.currentTime);
 
+      subOsc.type = 'triangle';
+      subOsc.frequency.setValueAtTime(freq * 1.503, ctx.currentTime);
+
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(160, ctx.currentTime);
+      filter.Q.setValueAtTime(2.5, ctx.currentTime);
 
       gain.gain.setValueAtTime(0.0001, ctx.currentTime);
       osc.connect(filter);
+      subOsc.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
 
       osc.start();
+      subOsc.start();
       this.ambienceNode = osc;
+      this.ambienceSubNode = subOsc;
       this.ambienceGain = gain;
       this._syncAmbienceGain();
     } catch {
       this.ambienceNode = null;
+      this.ambienceSubNode = null;
       this.ambienceGain = null;
     }
   }
 
   stopAmbience() {
-    if (this.ambienceNode) {
-      try {
-        this.ambienceNode.stop();
-        this.ambienceNode.disconnect();
-      } catch {
-        // Ignore already-stopped oscillator
+    for (const node of [this.ambienceNode, this.ambienceSubNode]) {
+      if (node) {
+        try {
+          node.stop();
+          node.disconnect();
+        } catch {
+          // Ignore already-stopped oscillator
+        }
       }
     }
     this.ambienceNode = null;
+    this.ambienceSubNode = null;
     this.ambienceGain = null;
     this.currentAmbienceLevel = null;
   }
