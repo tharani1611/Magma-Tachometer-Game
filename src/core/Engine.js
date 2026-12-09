@@ -36,6 +36,11 @@ export class Engine {
 
     this._onResize = this.resize.bind(this);
     this._onTick = this._tick.bind(this);
+    this._onVisibilityChange = () => {
+      if (!document.hidden) {
+        this.lastTimestamp = performance.now();
+      }
+    };
   }
 
   init() {
@@ -48,6 +53,7 @@ export class Engine {
 
     this.resize();
     window.addEventListener('resize', this._onResize);
+    document.addEventListener('visibilitychange', this._onVisibilityChange);
     this.input.attach();
   }
 
@@ -90,6 +96,7 @@ export class Engine {
   destroy() {
     this.stop();
     window.removeEventListener('resize', this._onResize);
+    document.removeEventListener('visibilitychange', this._onVisibilityChange);
     this.input.detach();
   }
 
