@@ -1,6 +1,7 @@
 import { traceIsoDiamond } from '../math/IsoProjection.js';
 import { DepthSorter } from './DepthSorter.js';
 import { MachineryRenderer } from './machineryRenderer.js';
+import { renderProceduralVolcanicBackdrop } from './backgroundFallback.js';
 
 /**
  * 8-Layer 2D Isometric Renderer:
@@ -56,7 +57,7 @@ export class IsoRenderer {
     }
   }
 
-  // Layer 1: Background (user-supplied approved level artwork)
+  // Layer 1: Background (user-supplied approved level artwork or procedural fallback)
   _renderBackground(ctx, sceneData, context) {
     const { LOGICAL_WIDTH, LOGICAL_HEIGHT } = this.config.DISPLAY;
     const bgImage = sceneData.bgImage;
@@ -67,8 +68,12 @@ export class IsoRenderer {
       ctx.fillStyle = 'rgba(10, 6, 4, 0.22)';
       ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
     } else {
-      ctx.fillStyle = '#120b08';
-      ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      renderProceduralVolcanicBackdrop(
+        ctx,
+        LOGICAL_WIDTH,
+        LOGICAL_HEIGHT,
+        sceneData.level?.id || 1
+      );
     }
   }
 

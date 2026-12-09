@@ -1,5 +1,6 @@
 import { Atmosphere } from '../effects/Atmosphere.js';
 import { LevelSelectView } from '../ui/levelSelect.js';
+import { renderProceduralVolcanicBackdrop } from '../render/backgroundFallback.js';
 
 const MENU_PANEL = {
   X: 72,
@@ -364,12 +365,7 @@ export class TitleScene {
     if (bgImage) {
       ctx.drawImage(bgImage, 0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
     } else {
-      const fallbackBg = ctx.createLinearGradient(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
-      fallbackBg.addColorStop(0, '#140b08');
-      fallbackBg.addColorStop(0.55, '#1d100b');
-      fallbackBg.addColorStop(1, '#0c0605');
-      ctx.fillStyle = fallbackBg;
-      ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      renderProceduralVolcanicBackdrop(ctx, LOGICAL_WIDTH, LOGICAL_HEIGHT, 1);
     }
 
     // 2. Restrained atmospheric effects (embers, smoke, vignette)
