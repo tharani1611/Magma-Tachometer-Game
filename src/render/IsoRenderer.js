@@ -234,6 +234,21 @@ export class IsoRenderer {
       ctx.fillStyle = '#ffe5c4';
       ctx.font = `700 ${Math.max(10, Math.round(11 * camera.zoom))}px "Segoe UI", system-ui, sans-serif`;
       ctx.fillText(st.label, base.x, base.y + 4 * camera.zoom);
+
+      if (isHovered && !st.active) {
+        const hint = isDisconnectedHover ? 'BLOCKED / NO PATH' : `CLICK TO MOVE → ${st.label}`;
+        const pillW = Math.max(108, hint.length * 6.5) * camera.zoom;
+        const pillH = 18 * camera.zoom;
+        const py = base.y - 34 * camera.zoom;
+        ctx.fillStyle = isDisconnectedHover ? 'rgba(62, 18, 16, 0.92)' : 'rgba(18, 11, 8, 0.92)';
+        ctx.fillRect(base.x - pillW * 0.5, py - pillH * 0.5, pillW, pillH);
+        ctx.strokeStyle = isDisconnectedHover ? '#ff7b72' : '#ffbe73';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(base.x - pillW * 0.5, py - pillH * 0.5, pillW, pillH);
+        ctx.fillStyle = isDisconnectedHover ? '#ff9f87' : '#fff2e2';
+        ctx.font = `600 ${Math.max(9, Math.round(10 * camera.zoom))}px Consolas, "Courier New", monospace`;
+        ctx.fillText(hint, base.x, py + 3.5 * camera.zoom);
+      }
     }
     ctx.restore();
   }
