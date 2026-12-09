@@ -227,15 +227,31 @@ export class Level5Controller {
       canGear
     );
 
-    // Final Sync Hold Readout
+    // Final Sync Hold Readout & Stage 5 Synchronization Checklist
     ctx.textAlign = 'left';
     ctx.fillStyle = sync.holdTimer > 0 ? '#7ee787' : '#f0b66d';
     ctx.font = '600 11px Consolas, "Courier New", monospace';
-    ctx.fillText(
-      `Final Sync Hold: ${sync.holdTimer.toFixed(1)}s / ${sync.requiredDuration.toFixed(1)}s`,
-      x + 16,
-      y + 164
-    );
+    if (stage?.number === 5) {
+      const c = sync.checks || {};
+      const checksStr = [
+        `RPM:${c.rpmInRange ? 'OK' : '--'}`,
+        `RED:${c.belowRedline ? 'OK' : '--'}`,
+        `LNK:${c.connectionsValid ? 'OK' : '--'}`,
+        `HT:${c.heatPermitted ? 'OK' : '--'}`,
+        `STB:${c.stabilityPermitted ? 'OK' : '--'}`,
+      ].join(' ');
+      ctx.fillText(
+        `Sync ${sync.holdTimer.toFixed(1)}/${sync.requiredDuration.toFixed(1)}s | ${checksStr}`,
+        x + 16,
+        y + 164
+      );
+    } else {
+      ctx.fillText(
+        `Final Sync Hold: ${sync.holdTimer.toFixed(1)}s / ${sync.requiredDuration.toFixed(1)}s`,
+        x + 16,
+        y + 164
+      );
+    }
 
     // Stage Restart & Full Level Restart buttons
     const rStage = { x: x + 16, y: y + 184, w: 184, h: 32 };
