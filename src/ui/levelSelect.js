@@ -78,10 +78,10 @@ export class LevelSelectView {
         ctx.fillText('LOCKED', rect.x + rect.w - 16, rect.y + 29);
       } else if (completed) {
         ctx.fillStyle = '#7ee787';
-        ctx.fillText('COMPLETED', rect.x + rect.w - 16, rect.y + 29);
+        ctx.fillText('✓ COMPLETED', rect.x + rect.w - 16, rect.y + 29);
       } else {
         ctx.fillStyle = '#ffbe73';
-        ctx.fillText('UNLOCKED', rect.x + rect.w - 16, rect.y + 29);
+        ctx.fillText('READY ›', rect.x + rect.w - 16, rect.y + 29);
       }
 
       ctx.restore();

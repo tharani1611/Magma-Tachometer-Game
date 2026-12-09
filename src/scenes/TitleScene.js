@@ -581,10 +581,16 @@ export class TitleScene {
   }
 
   _renderLevelSelectModal(ctx, context) {
+    const completedCount = context.progression?.state?.completedLevels?.length || 0;
+    const mastery = context.progression?.getTutorialMastery();
+    const masteryStr =
+      completedCount > 0 && mastery
+        ? ` • Tutorial Mastery ${mastery.mastered}/${mastery.total}`
+        : '';
     this._renderModalTitle(
       ctx,
       'LEVEL SELECT',
-      'Select an unlocked station to play (5 levels total).'
+      `Cleared: ${completedCount}/${context.config.LEVELS.length} Levels${masteryStr}`
     );
 
     this.levelSelectView.render(ctx, MODAL_RECT, {
