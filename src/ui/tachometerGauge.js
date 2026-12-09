@@ -21,10 +21,11 @@ export class MagmaTachometerGauge {
       this.peakRpm = rpm;
       this.peakHoldTimer = 1.6;
     } else if (dt > 0) {
-      if (this.peakHoldTimer > 0) {
-        this.peakHoldTimer = Math.max(0, this.peakHoldTimer - dt);
-      } else {
-        this.peakRpm = Math.max(rpm, this.peakRpm - 180 * dt);
+      const used = Math.min(dt, this.peakHoldTimer);
+      this.peakHoldTimer = Math.max(0, this.peakHoldTimer - used);
+      const decayDt = dt - used;
+      if (decayDt > 0) {
+        this.peakRpm = Math.max(rpm, this.peakRpm - 180 * decayDt);
       }
     }
   }
