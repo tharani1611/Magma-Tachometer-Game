@@ -16,6 +16,19 @@ export class MagmaTachometerGauge {
     this.peakHoldTimer = 0;
   }
 
+  updatePeak(rpm, dt = 0) {
+    if (rpm >= this.peakRpm) {
+      this.peakRpm = rpm;
+      this.peakHoldTimer = 1.6;
+    } else if (dt > 0) {
+      if (this.peakHoldTimer > 0) {
+        this.peakHoldTimer = Math.max(0, this.peakHoldTimer - dt);
+      } else {
+        this.peakRpm = Math.max(rpm, this.peakRpm - 180 * dt);
+      }
+    }
+  }
+
   rpmToAngle(rpm, maxRpm = 1300) {
     const safeMax = Math.max(1, maxRpm);
     const ratio = Math.max(0, Math.min(1, rpm / safeMax));
@@ -140,6 +153,17 @@ export class MagmaTachometerGauge {
     ctx.lineTo(cx + Math.cos(redlineAngle) * (radius + 1), cy + Math.sin(redlineAngle) * (radius + 1));
     ctx.stroke();
 
+    // Peak-RPM hold indicator tick
+    if (this.peakRpm > 20) {
+      const peakAngle = this.rpmToAngle(this.peakRpm, maxRpm);
+      ctx.strokeStyle = 'rgba(255, 216, 158, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(peakAngle) * (radius - 9), cy + Math.sin(peakAngle) * (radius - 9));
+      ctx.lineTo(cx + Math.cos(peakAngle) * (radius - 2), cy + Math.sin(peakAngle) * (radius - 2));
+      ctx.stroke();
+    }
+
     // Tapered tachometer needle with counterweight tail
     const needleAngle = this.rpmToAngle(displayRpm, maxRpm);
     const tipX = cx + Math.cos(needleAngle) * (radius - 9);
@@ -162,6 +186,16 @@ export class MagmaTachometerGauge {
     ctx.beginPath();
     ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
     ctx.fill();
+
+    // Digital RPM & zone badge in lower dial opening
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff2e2';
+    ctx.font = '700 12px Consolas, "Courier New", monospace';
+    ctx.fillText(`${Math.round(displayRpm)}`, cx, cy + radius * 0.56);
+
+    ctx.fillStyle = zoneColor;
+    ctx.font = '700 9px Consolas, "Courier New", monospace';
+    ctx.fillText(zone, cx, cy + radius * 0.82);
 
     ctx.restore();
   }
