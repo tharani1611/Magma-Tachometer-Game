@@ -243,6 +243,14 @@ export class ControlPanel {
 
     const liveRpm = flywheel ? Math.round(flywheel.currentRpm) : machine.rpmPreview;
     const targetDrive = flywheel ? Math.round(flywheel.targetDriveRpm) : machine.rpmPreview;
+    const dirLabel = flywheel
+      ? flywheel.currentRpm < 1
+        ? 'IDLE'
+        : flywheel.direction >= 0
+          ? 'CW'
+          : 'CCW'
+      : 'IDLE';
+    const roleLabel = machine.isDriver === false ? 'COUPLED' : 'DRIVER';
 
     // Mini Tachometer Dial (calibrated 0..maxRpm)
     const cx = x + 44;
@@ -294,7 +302,7 @@ export class ControlPanel {
     ctx.fillText(`Live: ${liveRpm} RPM | Drive: ${targetDrive}`, x + 86, y + 46);
     ctx.fillStyle = '#bfa188';
     ctx.fillText(
-      `State: ${machine.status} | Flywheel: ${liveRpm > 1 ? 'SPINNING' : 'STOPPED'}`,
+      `${roleLabel} | Dir: ${dirLabel} | ${liveRpm > 1 ? 'SPINNING' : 'STOPPED'}`,
       x + 86,
       y + 66
     );
