@@ -7,6 +7,7 @@ export class ErrorReporter {
     this.bannerElement = bannerElement;
     this.errors = [];
     this.missingAssets = [];
+    this.dismissed = false;
   }
 
   attachGlobalHandlers() {
@@ -29,6 +30,7 @@ export class ErrorReporter {
       timestamp: new Date().toISOString(),
     };
     this.errors.push(entry);
+    this.dismissed = false;
     this._syncBanner();
   }
 
@@ -44,7 +46,15 @@ export class ErrorReporter {
       reason,
       timestamp: new Date().toISOString(),
     });
+    this.dismissed = false;
     this._syncBanner();
+  }
+
+  dismissBanner() {
+    this.dismissed = true;
+    if (this.bannerElement) {
+      this.bannerElement.classList.add('hidden');
+    }
   }
 
   hasIssues() {
@@ -64,7 +74,7 @@ export class ErrorReporter {
       return;
     }
 
-    if (!this.hasIssues()) {
+    if (!this.hasIssues() || this.dismissed) {
       this.bannerElement.classList.add('hidden');
       this.bannerElement.textContent = '';
       return;
@@ -80,7 +90,18 @@ export class ErrorReporter {
       parts.push(`Runtime error [${latest.source}]: ${latest.message}`);
     }
 
-    this.bannerElement.textContent = parts.join(' | ');
+    this.bannerElement.textContent = '';
+    const msgSpan = document.createElement('span');
+    msgSpan.textContent = parts.join(' | ');
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'error-banner-dismiss';
+    closeBtn.textContent = 'Dismiss';
+    closeBtn.setAttribute('aria-label', 'Dismiss diagnostic banner');
+    closeBtn.addEventListener('click', () => this.dismissBanner());
+
+    this.bannerElement.appendChild(msgSpan);
+    this.bannerElement.appendChild(closeBtn);
     this.bannerElement.classList.remove('hidden');
   }
 }
