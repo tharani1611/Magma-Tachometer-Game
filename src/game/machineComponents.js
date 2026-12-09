@@ -1,6 +1,6 @@
 /**
  * Reusable mechanical machine components and state factory.
- * All controls mutate actual machine state; complete RPM physics is deferred to Phase 6.
+ * Computes derived machine state and target drive RPM consistent with RpmController physics.
  */
 
 export const MACHINE_STATUS = Object.freeze({
@@ -31,6 +31,7 @@ export function createMachineInstance(def) {
     wx: def.wx,
     wy: def.wy,
     locked: Boolean(def.locked),
+    isDriver: def.isDriver !== undefined ? Boolean(def.isDriver) : true,
     active,
     leverPosition,
     gearRatio,
@@ -61,8 +62,9 @@ export function syncMachineDerivedState(machine) {
 
   if (machine.active) {
     machine.status = MACHINE_STATUS.ACTIVE;
-    // Preview readout only; full coupled RPM physics is implemented in Phase 6.
-    machine.rpmPreview = machine.leverPosition * machine.gearRatio * 400;
+    machine.rpmPreview = machine.isDriver === false
+      ? 0
+      : Math.min(1300, machine.leverPosition * (160 + machine.gearRatio * 85));
   } else {
     machine.status = machine.leverPosition > 1 ? MACHINE_STATUS.STANDBY : MACHINE_STATUS.OFFLINE;
     machine.rpmPreview = 0;
