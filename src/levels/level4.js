@@ -3,6 +3,7 @@ import { ShaftNetworkSystem } from '../game/shaftNetworkSystem.js';
 import { RouteAccessManager } from '../game/routeAccessManager.js';
 import { LevelObjectiveManager } from '../game/levelObjectiveManager.js';
 import { LEVEL_OUTCOME } from './level1.js';
+import { drawBronzeButton, hitTestRect } from '../ui/uiComponents.js';
 
 /**
  * Level 4: Shattered Magma Highlands Controller.
@@ -76,7 +77,7 @@ export class Level4Controller {
       return;
     }
 
-    const { machineManager, heatSystem, playerController, input } = gameState;
+    const { machineManager, heatSystem, playerController, input, audio } = gameState;
 
     this.bridgeSystem.update(dt);
 
@@ -84,14 +85,18 @@ export class Level4Controller {
       if (this.canControlBridges(playerController)) {
         if (input.wasKeyPressed('Comma')) {
           this.bridgeSystem.cycleBridge('br-l4-a');
+          audio?.playSelect();
         } else if (input.wasKeyPressed('Period')) {
           this.bridgeSystem.cycleBridge('br-l4-b');
+          audio?.playSelect();
         }
       } else if (this.canControlJunctions(playerController)) {
         if (input.wasKeyPressed('Comma')) {
           this.shaftNetwork.toggleJunction('j1');
+          audio?.playSelect();
         } else if (input.wasKeyPressed('Period')) {
           this.shaftNetwork.toggleJunction('j2');
+          audio?.playSelect();
         }
       }
     }
@@ -202,7 +207,7 @@ export class Level4Controller {
     return false;
   }
 
-  render(ctx, pointer, logicalWidth, logicalHeight, playerController = null) {
+  render(ctx, pointer, logicalWidth, logicalHeight, playerController = null, { showOutcomeModal = true } = {}) {
     this.uiRects = {
       bridgeABtn: null,
       bridgeBBtn: null,
@@ -214,7 +219,7 @@ export class Level4Controller {
 
     this._renderHighlandsPanel(ctx, pointer, playerController);
 
-    if (this.outcome !== LEVEL_OUTCOME.PLAYING) {
+    if (showOutcomeModal && this.outcome !== LEVEL_OUTCOME.PLAYING) {
       this._renderOutcomeModal(ctx, pointer, logicalWidth, logicalHeight);
     }
   }
@@ -261,12 +266,12 @@ export class Level4Controller {
 
     const brALabel = brA
       ? brA.moving
-        ? 'North Span: MOVING...'
+        ? `North Span: MOVING (${Math.round((brA.moveTimer / brA.moveDuration) * 100)}%)`
         : `North Span: ${brA.positions[brA.activePositionIndex]?.label} (,)`
       : 'Bridge A';
     const brBLabel = brB
       ? brB.moving
-        ? 'Highland Span: MOVING...'
+        ? `Highland Span: MOVING (${Math.round((brB.moveTimer / brB.moveDuration) * 100)}%)`
         : `Highland Span: ${brB.positions[brB.activePositionIndex]?.label} (.)`
       : 'Bridge B';
 
@@ -351,24 +356,10 @@ export class Level4Controller {
   }
 
   _drawBtn(ctx, rect, label, pointer, enabled = true) {
-    const hovered = enabled && this._hit(pointer.x, pointer.y, rect);
-    ctx.fillStyle = !enabled
-      ? 'rgba(28, 18, 14, 0.6)'
-      : hovered
-        ? 'rgba(156, 88, 38, 0.92)'
-        : 'rgba(38, 22, 16, 0.9)';
-    ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
-    ctx.strokeStyle = !enabled ? 'rgba(140, 100, 70, 0.3)' : hovered ? '#ffbe73' : '#b8763e';
-    ctx.lineWidth = hovered ? 2 : 1.5;
-    ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = enabled ? '#fff6e8' : '#7a6252';
-    ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(label, rect.x + rect.w / 2, rect.y + rect.h / 2 + 4);
+    drawBronzeButton(ctx, rect, label, pointer, { enabled, accent: false, fontSize: 11 });
   }
 
   _hit(px, py, rect) {
-    return Boolean(rect && px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h);
+    return hitTestRect(px, py, rect);
   }
 }
