@@ -164,6 +164,24 @@ export class MachineryRenderer {
       ctx.fill();
     }
 
+    // Live RPM & rotational direction badge for active/spinning flywheels
+    if (flywheel && rpm >= 1) {
+      const dirSym = flywheel.direction >= 0 ? '↻' : '↺';
+      const badgeText = `${Math.round(rpm)} ${dirSym}`;
+      const by = pos.y - h - (isWarning ? 18 : 10) * z;
+      ctx.textAlign = 'center';
+      ctx.font = `700 ${Math.max(9, Math.round(10 * z))}px Consolas, "Courier New", monospace`;
+      ctx.fillStyle = 'rgba(14, 8, 6, 0.84)';
+      ctx.fillRect(pos.x - 24 * z, by - 10 * z, 48 * z, 13 * z);
+      ctx.fillStyle =
+        rpm >= flywheel.redline
+          ? '#ff7b72'
+          : rpm >= 400 && rpm <= 800
+            ? '#7ee787'
+            : '#ffbe73';
+      ctx.fillText(badgeText, pos.x, by);
+    }
+
     ctx.restore();
   }
 }
