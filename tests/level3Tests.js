@@ -126,6 +126,26 @@ export function runLevel3Tests() {
     assertEqual(l3.outcome, LEVEL_OUTCOME.WON, 'Level 3 Won');
   });
 
+  // 4. Keyboard shortcuts (Enter / G) engage sequence step at flywheel station
+  test('Level 3 supports Enter/G shortcut to engage sequence steps', () => {
+    const data = LEVEL_DATA[3];
+    const sm = new StationManager();
+    sm.loadStations(data.stations);
+    const pm = new PathManager();
+    pm.loadGraph(sm, data.edges);
+    const player = new PlayerController({ stationManager: sm, pathManager: pm, moveSpeed: 4 });
+    player.placeAtStation('st-west');
+    const mm = new MachineManager(CONFIG.MECHANICS.RPM);
+    mm.loadMachines(data.machinery, data.assembly);
+    const heat = new HeatSystem(CONFIG.MECHANICS.HEAT, CONFIG.MECHANICS.RPM);
+    const l3 = new Level3Controller(CONFIG.MECHANICS.RPM);
+    l3.init({ machineManager: mm });
+
+    const mockInput = { wasKeyPressed: (code) => code === 'KeyG' };
+    l3.update(0.1, { machineManager: mm, heatSystem: heat, playerController: player, input: mockInput });
+    assertEqual(l3.sequence.completedSteps.includes('l3-fw-1'), true, 'West step engaged via KeyG');
+  });
+
   return {
     total: results.length,
     passed: results.filter((r) => r.passed).length,

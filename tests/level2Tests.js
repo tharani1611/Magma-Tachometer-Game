@@ -118,6 +118,30 @@ export function runLevel2Tests() {
     assertEqual(l2.outcome, LEVEL_OUTCOME.WON, 'Level 2 Won');
   });
 
+  // 4. Physical flywheel visuals track EnergyDistributor split
+  test('Level 2 synchronizes physical flywheel RPM with EnergyDistributor split', () => {
+    const data = LEVEL_DATA[2];
+    const sm = new StationManager();
+    sm.loadStations(data.stations);
+    const pm = new PathManager();
+    pm.loadGraph(sm, data.edges);
+    const player = new PlayerController({ stationManager: sm, pathManager: pm, moveSpeed: 4 });
+    player.placeAtStation('st-c');
+
+    const mm = new MachineManager(CONFIG.MECHANICS.RPM);
+    mm.loadMachines(data.machinery, data.assembly);
+    const hm = new HazardManager();
+    const l2 = new Level2Controller(CONFIG.MECHANICS.RPM, CONFIG.MECHANICS.HEAT);
+    l2.init({ surgeDefs: data.lavaSurges, hazardManager: hm, pathManager: pm, machineManager: mm });
+
+    l2.energyDistributor.setAllocationA(80);
+    l2.update(0.2, { machineManager: mm, playerController: player });
+    const fwA = mm.flywheelSystem.getFlywheel('l2-asm-a-driver');
+    const fwB = mm.flywheelSystem.getFlywheel('l2-asm-b-driver');
+    assertEqual(Math.round(fwA.currentRpm), Math.round(l2.systemA.rpm.currentRpm), 'FW A synced with System A');
+    assertEqual(Math.round(fwB.currentRpm), Math.round(l2.systemB.rpm.currentRpm), 'FW B synced with System B');
+  });
+
   return {
     total: results.length,
     passed: results.filter((r) => r.passed).length,
