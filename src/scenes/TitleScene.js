@@ -238,23 +238,26 @@ export class TitleScene {
 
   _updateSettingsView(context, backRect) {
     const { input, audio, settings, storage } = context;
-    const rowCount = 8; // Master, Music, SFX, Mute, Atmosphere, Fullscreen, Telemetry, Back
+    const rowCount = 9; // Master, Music, SFX, Mute, Atmosphere, Fullscreen, Telemetry, Reset Progress, Back
 
     if (input.wasKeyPressed('ArrowUp') || input.wasKeyPressed('KeyW')) {
       this.subFocusIndex = (this.subFocusIndex - 1 + rowCount) % rowCount;
+      this.resetConfirmPending = false;
       audio.playHover();
     } else if (input.wasKeyPressed('ArrowDown') || input.wasKeyPressed('KeyS')) {
       this.subFocusIndex = (this.subFocusIndex + 1) % rowCount;
+      this.resetConfirmPending = false;
       audio.playHover();
     }
 
     const px = input.pointer.x;
     const py = input.pointer.y;
-    for (let i = 0; i < 7; i += 1) {
+    for (let i = 0; i < 8; i += 1) {
       const rowRect = this._getSettingsRowRect(i);
       if (this._pointInRect(px, py, rowRect)) {
         if (this.subFocusIndex !== i) {
           this.subFocusIndex = i;
+          this.resetConfirmPending = false;
           audio.playHover();
         }
         if (input.pointer.pressed) {
@@ -279,7 +282,7 @@ export class TitleScene {
     }
 
     if (this._pointInRect(px, py, backRect)) {
-      this.subFocusIndex = 7;
+      this.subFocusIndex = 8;
     }
 
     if (input.wasKeyPressed('ArrowLeft') || input.wasKeyPressed('KeyA')) {
@@ -287,7 +290,7 @@ export class TitleScene {
     } else if (input.wasKeyPressed('ArrowRight') || input.wasKeyPressed('KeyD')) {
       this._adjustSetting(this.subFocusIndex, 1, context);
     } else if (input.wasKeyPressed('Enter') || input.wasKeyPressed('Space')) {
-      if (this.subFocusIndex === 7) {
+      if (this.subFocusIndex === 8) {
         this._closeSubView(context);
       } else {
         this._adjustSetting(this.subFocusIndex, 1, context);
@@ -331,6 +334,21 @@ export class TitleScene {
       settings.showTelemetry = !settings.showTelemetry;
       storage.saveSettings(settings);
       audio.playSelect();
+    } else if (index === 7) {
+      if (!context.progression?.hasSavedProgress()) {
+        audio.playBack();
+        this._showToast('No saved campaign progress to reset.');
+        return;
+      }
+      if (!this.resetConfirmPending) {
+        this.resetConfirmPending = true;
+        audio.playSelect();
+      } else {
+        this.resetConfirmPending = false;
+        context.progression.resetAll();
+        audio.playBack();
+        this._showToast('Saved campaign progress has been reset.');
+      }
     }
   }
 
@@ -537,7 +555,7 @@ export class TitleScene {
     const backRect = this._getModalBackRect();
     const backFocused =
       (this.activeView === 'level_select' && this.subFocusIndex === context.config.LEVELS.length) ||
-      (this.activeView === 'settings' && this.subFocusIndex === 7) ||
+      (this.activeView === 'settings' && this.subFocusIndex === 8) ||
       ['how_to_play', 'credits', 'quit'].includes(this.activeView) ||
       this._pointInRect(context.input.pointer.x, context.input.pointer.y, backRect);
 
@@ -613,7 +631,8 @@ export class TitleScene {
       'Audio & display preferences (saved automatically).'
     );
 
-    const { settings } = context;
+    const { settings, progression } = context;
+    const hasSave = Boolean(progression?.hasSavedProgress());
     const rows = [
       { label: 'Master Volume', value: `${Math.round(settings.masterVolume * 100)}%`, isBar: true, ratio: settings.masterVolume },
       { label: 'Music / Ambience Volume', value: `${Math.round((settings.musicVolume ?? 0.6) * 100)}%`, isBar: true, ratio: settings.musicVolume ?? 0.6 },
@@ -622,26 +641,35 @@ export class TitleScene {
       { label: 'Atmospheric Effects', value: settings.atmosphere.toUpperCase() },
       { label: 'Display Fullscreen', value: document.fullscreenElement ? 'ON' : 'OFF (Click / Enter)' },
       { label: 'Telemetry Overlay', value: settings.showTelemetry ? 'ON' : 'OFF' },
+      {
+        label: 'Campaign Save Data',
+        value: !hasSave ? 'EMPTY' : this.resetConfirmPending ? 'CONFIRM RESET!' : 'RESET PROGRESS',
+        isDanger: this.resetConfirmPending,
+      },
     ];
 
     rows.forEach((row, idx) => {
       const rect = this._getSettingsRowRect(idx);
       const focused = this.subFocusIndex === idx;
 
-      ctx.fillStyle = focused ? 'rgba(138, 76, 34, 0.45)' : 'rgba(30, 18, 13, 0.78)';
+      ctx.fillStyle = row.isDanger
+        ? 'rgba(110, 26, 20, 0.72)'
+        : focused
+          ? 'rgba(138, 76, 34, 0.45)'
+          : 'rgba(30, 18, 13, 0.78)';
       ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
-      ctx.strokeStyle = focused ? '#f0b66d' : 'rgba(186, 124, 68, 0.32)';
+      ctx.strokeStyle = row.isDanger ? '#ff7b72' : focused ? '#f0b66d' : 'rgba(186, 124, 68, 0.32)';
       ctx.lineWidth = focused ? 2 : 1;
       ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#fff2e2';
-      ctx.font = '600 15px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText(row.label, rect.x + 18, rect.y + 30);
+      ctx.font = '600 14px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(row.label, rect.x + 18, rect.y + 22);
 
       if (row.isBar) {
         const barX = rect.x + 330;
-        const barY = rect.y + 18;
+        const barY = rect.y + 11;
         const barW = 240;
         const barH = 12;
 
@@ -654,13 +682,13 @@ export class TitleScene {
 
         ctx.textAlign = 'right';
         ctx.fillStyle = '#f0b66d';
-        ctx.font = '600 14px Consolas, "Courier New", monospace';
-        ctx.fillText(row.value, rect.x + rect.w - 18, rect.y + 30);
+        ctx.font = '600 13px Consolas, "Courier New", monospace';
+        ctx.fillText(row.value, rect.x + rect.w - 18, rect.y + 22);
       } else {
         ctx.textAlign = 'right';
-        ctx.fillStyle = '#f0b66d';
-        ctx.font = '600 14px Consolas, "Courier New", monospace';
-        ctx.fillText(`< ${row.value} >`, rect.x + rect.w - 18, rect.y + 30);
+        ctx.fillStyle = row.isDanger ? '#ff9f87' : '#f0b66d';
+        ctx.font = '600 13px Consolas, "Courier New", monospace';
+        ctx.fillText(row.label === 'Campaign Save Data' ? `[ ${row.value} ]` : `< ${row.value} >`, rect.x + rect.w - 18, rect.y + 22);
       }
     });
   }
@@ -781,9 +809,9 @@ export class TitleScene {
   _getSettingsRowRect(index) {
     return {
       x: MODAL_RECT.X + 32,
-      y: MODAL_RECT.Y + 100 + index * 42,
+      y: MODAL_RECT.Y + 98 + index * 38,
       w: MODAL_RECT.W - 64,
-      h: 38,
+      h: 34,
     };
   }
 
