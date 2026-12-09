@@ -1,3 +1,5 @@
+import { drawBronzeButton, drawBronzePanel, hitTestRect } from './uiComponents.js';
+
 /**
  * Reusable Level Results Overlay.
  * Displays completion status, elapsed time, best record, and Next Level / Replay / Main Menu actions.
@@ -9,12 +11,7 @@ export class ResultsScreen {
 
   handleClick(px, py, callbacks) {
     for (const btn of this.buttons) {
-      if (
-        px >= btn.rect.x &&
-        px <= btn.rect.x + btn.rect.w &&
-        py >= btn.rect.y &&
-        py <= btn.rect.y + btn.rect.h
-      ) {
+      if (hitTestRect(px, py, btn.rect)) {
         callbacks?.[btn.action]?.();
         return true;
       }
@@ -30,6 +27,7 @@ export class ResultsScreen {
     elapsedSec,
     bestRecord = null,
     tutorialMastery = null,
+    cinematicTime = 0,
   }) {
     this.buttons = [];
 
@@ -37,16 +35,26 @@ export class ResultsScreen {
     ctx.fillStyle = 'rgba(6, 3, 2, 0.74)';
     ctx.fillRect(0, 0, logicalWidth, logicalHeight);
 
+    if (won && levelId === 5) {
+      const cx = logicalWidth / 2;
+      const cy = logicalHeight / 2;
+      for (let i = 0; i < 4; i += 1) {
+        const r = ((cinematicTime * 90 + i * 75) % 300) + 40;
+        const alpha = Math.max(0, 1 - r / 340) * 0.55;
+        ctx.strokeStyle = `rgba(255, 198, 108, ${alpha.toFixed(2)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, r * 1.4, r * 0.72, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
     const w = 540;
-    const h = 280;
+    const h = 296;
     const x = (logicalWidth - w) / 2;
     const y = (logicalHeight - h) / 2;
 
-    ctx.fillStyle = 'rgba(18, 11, 9, 0.96)';
-    ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = won ? '#7ee787' : '#ff5f56';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x, y, w, h);
+    drawBronzePanel(ctx, { x, y, w, h }, won ? '#7ee787' : '#ff5f56');
 
     ctx.textAlign = 'center';
     ctx.fillStyle = won ? '#7ee787' : '#ff8c7a';
@@ -77,11 +85,11 @@ export class ResultsScreen {
       ctx.fillText(
         `Tutorial Mastery: ${tutorialMastery.mastered}/${tutorialMastery.total} | Skipped: ${tutorialMastery.skipped}`,
         logicalWidth / 2,
-        y + 162
+        y + 164
       );
     }
 
-    const btnY = y + 204;
+    const btnY = y + 202;
     if (won && levelId < 5) {
       this._addBtn(ctx, pointer, { x: x + 28, y: btnY, w: 152, h: 42 }, `Next: Level ${levelId + 1}`, 'onNext', true);
       this._addBtn(ctx, pointer, { x: x + 194, y: btnY, w: 152, h: 42 }, 'Replay Level', 'onRestart', false);
@@ -91,31 +99,21 @@ export class ResultsScreen {
       this._addBtn(ctx, pointer, { x: x + 286, y: btnY, w: 186, h: 42 }, 'Main Menu', 'onMenu', false);
     }
 
+    ctx.fillStyle = '#9f8774';
+    ctx.font = '500 11px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(
+      won && levelId < 5
+        ? 'Enter: Next Level  •  R: Replay  •  Esc: Main Menu'
+        : 'Enter / R: Retry Level  •  Esc: Main Menu',
+      logicalWidth / 2,
+      y + 272
+    );
+
     ctx.restore();
   }
 
   _addBtn(ctx, pointer, rect, label, action, accent) {
-    const hovered =
-      pointer.x >= rect.x &&
-      pointer.x <= rect.x + rect.w &&
-      pointer.y >= rect.y &&
-      pointer.y <= rect.y + rect.h;
-
-    ctx.fillStyle = hovered
-      ? 'rgba(156, 88, 38, 0.92)'
-      : accent
-        ? 'rgba(110, 58, 24, 0.88)'
-        : 'rgba(38, 22, 16, 0.9)';
-    ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
-    ctx.strokeStyle = hovered || accent ? '#ffbe73' : '#b8763e';
-    ctx.lineWidth = hovered ? 2 : 1.5;
-    ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#fff6e8';
-    ctx.font = '600 13px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(label, rect.x + rect.w / 2, rect.y + rect.h / 2 + 5);
-
+    drawBronzeButton(ctx, rect, label, pointer, { enabled: true, accent, fontSize: 13 });
     this.buttons.push({ rect, action });
   }
 }
