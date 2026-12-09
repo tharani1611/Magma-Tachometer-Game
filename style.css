@@ -20,6 +20,8 @@ body {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -28,6 +30,8 @@ body {
 
 #game-canvas {
   display: block;
+  max-width: 100%;
+  max-height: 100%;
   width: 1280px;
   height: 720px;
   background-color: #120c0a;
@@ -35,6 +39,7 @@ body {
   image-rendering: auto;
   touch-action: none;
   user-select: none;
+  outline: none;
 }
 
 #error-banner {
