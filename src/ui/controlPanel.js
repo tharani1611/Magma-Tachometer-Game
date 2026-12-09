@@ -115,8 +115,18 @@ export class ControlPanel {
     if (machines.length === 0) {
       ctx.fillStyle = '#bfa188';
       ctx.font = '400 13px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText('No mechanical controls installed at this station.', X + 18, Y + 100);
-      ctx.fillText('Navigate to VALVE, GAUGE, or FLY-1 to operate.', X + 18, Y + 122);
+      const specialHints = {
+        'st-router': ['Gear Router Station Active:', 'Use Route A / B buttons or keys (,) / (.) to tune ratios.'],
+        'st-bridge-ctrl': ['Bridge Console Active:', 'Use Bridge buttons or keys (,) / (.) to align spans.'],
+        'st-junction': ['Shaft Junction Active:', 'Use Shaft buttons or keys (,) / (.) to couple J1 / J2.'],
+        'st-tach': ['Caldera Tachometer Console:', 'Use Beta Gear button or key (,) to tune Beta ring.'],
+      };
+      const [line1, line2] = specialHints[currentStation?.id] || [
+        'No flywheel drive installed at this station.',
+        'Navigate to a connected flywheel station to operate.',
+      ];
+      ctx.fillText(line1, X + 18, Y + 100);
+      ctx.fillText(line2, X + 18, Y + 122);
       this._renderFeedback(ctx, stationInteraction);
       ctx.restore();
       return;
