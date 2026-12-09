@@ -152,12 +152,6 @@ export const CONFIG = Object.freeze({
       level4Bg: 'assets/images/level-4.png',
       level5Bg: 'assets/images/level-5.png',
     }),
-    AUDIO: Object.freeze({
-      ambienceLevel1: 'assets/audio/ambience-infernal-kingdom.ogg',
-      ambienceLevel2: 'assets/audio/ambience-ashen-rift.ogg',
-      ambienceLevel3: 'assets/audio/ambience-clockwork-empire.ogg',
-      ambienceLevel4: 'assets/audio/ambience-magma-highlands.ogg',
-      ambienceLevel5: 'assets/audio/ambience-primordial-caldera.ogg',
-    }),
+    AUDIO_SYNTH_MODE: 'webaudio',
   }),
 });
