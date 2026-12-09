@@ -130,13 +130,28 @@ export class Level2Controller {
     const baseA = mA && mA.active && !mA.locked ? mA.leverPosition * (160 + mA.gearRatio * 85) : 0;
     const baseB = mB && mB.active && !mB.locked ? mB.leverPosition * (160 + mB.gearRatio * 85) : 0;
 
-    this.systemA.rpm.setDriveRpm(baseA * this.energyDistributor.getPowerFactorA());
-    this.systemB.rpm.setDriveRpm(baseB * this.energyDistributor.getPowerFactorB());
+    const scaledA = baseA * this.energyDistributor.getPowerFactorA();
+    const scaledB = baseB * this.energyDistributor.getPowerFactorB();
+
+    this.systemA.rpm.setDriveRpm(scaledA);
+    this.systemB.rpm.setDriveRpm(scaledB);
 
     this.systemA.rpm.update(dt);
     this.systemB.rpm.update(dt);
     this.systemA.heat.update(dt, this.systemA.rpm.currentRpm);
     this.systemB.heat.update(dt, this.systemB.rpm.currentRpm);
+
+    // Keep physical flywheel visuals & ControlPanel synchronized with EnergyDistributor split
+    const fwA = machineManager.flywheelSystem?.getFlywheel('l2-asm-a-driver');
+    const fwB = machineManager.flywheelSystem?.getFlywheel('l2-asm-b-driver');
+    if (fwA) {
+      fwA.driveRpm = scaledA;
+      fwA.currentRpm = this.systemA.rpm.currentRpm;
+    }
+    if (fwB) {
+      fwB.driveRpm = scaledB;
+      fwB.currentRpm = this.systemB.rpm.currentRpm;
+    }
 
     // Lose condition: either system reaches unrecoverable overheat (100% for 0.6s)
     for (const [label, sys] of [
