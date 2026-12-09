@@ -41,11 +41,21 @@ export class InputManager {
     this._onPointerLeave = () => {
       this.pointer.inside = false;
     };
+    this._onBlur = () => {
+      this.resetState();
+    };
+    this._onVisibilityChange = () => {
+      if (document.hidden) {
+        this.resetState();
+      }
+    };
   }
 
   attach() {
     window.addEventListener('keydown', this._onKeyDown);
     window.addEventListener('keyup', this._onKeyUp);
+    window.addEventListener('blur', this._onBlur);
+    document.addEventListener('visibilitychange', this._onVisibilityChange);
     this.canvas.addEventListener('pointermove', this._onPointerMove);
     this.canvas.addEventListener('pointerdown', this._onPointerDown);
     window.addEventListener('pointerup', this._onPointerUp);
@@ -56,11 +66,25 @@ export class InputManager {
   detach() {
     window.removeEventListener('keydown', this._onKeyDown);
     window.removeEventListener('keyup', this._onKeyUp);
+    window.removeEventListener('blur', this._onBlur);
+    document.removeEventListener('visibilitychange', this._onVisibilityChange);
     this.canvas.removeEventListener('pointermove', this._onPointerMove);
     this.canvas.removeEventListener('pointerdown', this._onPointerDown);
     window.removeEventListener('pointerup', this._onPointerUp);
     this.canvas.removeEventListener('wheel', this._onWheel);
     this.canvas.removeEventListener('pointerleave', this._onPointerLeave);
+  }
+
+  resetState() {
+    this.keysDown.clear();
+    this.keysPressed.clear();
+    this.keysReleased.clear();
+    this.pointer.down = false;
+    this.pointer.pressed = false;
+    this.pointer.released = false;
+    this.pointer.dx = 0;
+    this.pointer.dy = 0;
+    this.pointer.wheelDelta = 0;
   }
 
   isKeyDown(code) {
