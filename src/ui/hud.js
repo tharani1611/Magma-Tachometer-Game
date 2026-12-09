@@ -1,3 +1,5 @@
+import { MagmaTachometerGauge } from './tachometerGauge.js';
+
 /**
  * Complete In-Game HUD & Pause Overlay.
  * All displayed values are read directly from live gameplay systems.
@@ -6,6 +8,7 @@ export class Hud {
   constructor() {
     this.pauseButtonRect = { x: 1138, y: 14, w: 116, h: 40 };
     this.pauseOptionRects = [];
+    this.tachometerGauge = new MagmaTachometerGauge();
   }
 
   isPointInHudControls(px, py, isPaused) {
@@ -167,8 +170,8 @@ export class Hud {
       this._renderWarningStrip(ctx, warnings);
     }
 
-    // 4. Bottom-Left Governance Panel (RPM, Target, Redline, Heat, Stability)
-    this._renderGovernancePanel(ctx, governance);
+    // 4. Bottom-Left Governance Panel (Analog Tachometer, RPM, Target, Redline, Heat, Stability)
+    this._renderGovernancePanel(ctx, governance, state.animationManager);
 
     // 5. Bottom-Center System Status Panel (Vent, Shadow, Machine Connections)
     this._renderSystemsPanel(ctx, { vents, shadow, machineManager, pauseManager });
@@ -230,7 +233,7 @@ export class Hud {
     }
   }
 
-  _renderGovernancePanel(ctx, { rpmController, heatSystem, stabilitySystem }) {
+  _renderGovernancePanel(ctx, { rpmController, heatSystem, stabilitySystem }, animationManager = null) {
     const x = 24;
     const y = 548;
     const w = 414;
@@ -243,6 +246,7 @@ export class Hud {
     ctx.strokeRect(x, y, w, h);
 
     const rpm = Math.round(rpmController.currentRpm);
+    const smoothedRpm = animationManager ? animationManager.getSmoothedRpm() : rpmController.currentRpm;
     const zone = rpmController.getZone();
     const zoneColor =
       zone === 'CRITICAL'
@@ -258,12 +262,21 @@ export class Hud {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#f0b66d';
     ctx.font = '700 12px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText('FLYWHEEL RPM, HEAT & STABILITY', x + 16, y + 24);
+    ctx.fillText('MAGMA TACHOMETER, HEAT & STABILITY', x + 16, y + 22);
 
-    const barX = x + 16;
-    const barY = y + 36;
-    const barW = w - 32;
-    const barH = 16;
+    // Calibrated analog Magma Tachometer gauge on left side of panel
+    this.tachometerGauge.render(ctx, {
+      cx: x + 64,
+      cy: y + 85,
+      radius: 43,
+      rpmController,
+      smoothedRpm,
+    });
+
+    const barX = x + 124;
+    const barY = y + 34;
+    const barW = w - 140;
+    const barH = 14;
     const maxRpm = rpmController.maxRpm;
 
     ctx.fillStyle = '#261711';
@@ -289,11 +302,11 @@ export class Hud {
     ctx.strokeRect(barX, barY, barW, barH);
 
     ctx.fillStyle = '#fff2e2';
-    ctx.font = '600 12px Consolas, "Courier New", monospace';
+    ctx.font = '600 11px Consolas, "Courier New", monospace';
     ctx.fillText(
-      `RPM: ${rpm} | Target: ${rpmController.targetRpm} | Redline: ${rpmController.redlineRpm} [${zone}]`,
-      x + 16,
-      y + 72
+      `RPM: ${rpm} | Tgt: ${rpmController.targetRpm} | Red: ${rpmController.redlineRpm}`,
+      barX,
+      y + 66
     );
 
     const heatPct = Math.round(heatSystem.heat);
@@ -307,14 +320,14 @@ export class Hud {
             : '#6ec1ff';
 
     ctx.fillStyle = '#261711';
-    ctx.fillRect(barX, y + 84, barW, 12);
+    ctx.fillRect(barX, y + 78, barW, 11);
     ctx.fillStyle = heatColor;
-    ctx.fillRect(barX, y + 84, Math.round(barW * heatSystem.getNormalizedHeat()), 12);
+    ctx.fillRect(barX, y + 78, Math.round(barW * heatSystem.getNormalizedHeat()), 11);
     ctx.strokeStyle = 'rgba(240, 182, 109, 0.35)';
-    ctx.strokeRect(barX, y + 84, barW, 12);
+    ctx.strokeRect(barX, y + 78, barW, 11);
 
     ctx.fillStyle = heatColor;
-    ctx.fillText(`Heat: ${heatPct}% [${heatSystem.state}]`, x + 16, y + 114);
+    ctx.fillText(`Heat: ${heatPct}% [${heatSystem.state}]`, barX, y + 106);
 
     const stabColor =
       stabilitySystem.status === 'Stable'
@@ -324,22 +337,22 @@ export class Hud {
           : '#ff5f56';
     ctx.textAlign = 'right';
     ctx.fillStyle = stabColor;
-    ctx.font = '700 12px Consolas, "Courier New", monospace';
+    ctx.font = '700 11px Consolas, "Courier New", monospace';
     ctx.fillText(
-      `Stability: ${stabilitySystem.status} (${stabilitySystem.score}%)`,
+      `Stab: ${stabilitySystem.status} (${stabilitySystem.score}%)`,
       x + w - 16,
-      y + 114
+      y + 106
     );
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#bfa188';
-    ctx.font = '400 11px "Segoe UI", system-ui, sans-serif';
+    ctx.font = '400 10.5px "Segoe UI", system-ui, sans-serif';
     ctx.fillText(
       heatSystem.overheated
-        ? 'OVERHEATED: Lower RPM <= 800 to cool and recover.'
-        : 'Normal: 400–800 | Warning: 850 | Redline: 1000 | Critical: 1100',
-      x + 16,
-      y + 136
+        ? 'OVERHEATED: Lower RPM <= 800 to recover.'
+        : 'Safe: 400–800 | Warn: 850 | Red: 1000',
+      barX,
+      y + 131
     );
   }
 
