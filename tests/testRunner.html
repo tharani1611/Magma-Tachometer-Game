@@ -45,6 +45,8 @@
     import { runAnimationEffectsTests } from './animationEffectsTests.js';
     import { runAudioTests } from './audioTests.js';
     import { runProgressionTests } from './progressionTests.js';
+    import { runTachometerTests } from './tachometerTests.js';
+    import { runInputTests } from './inputTests.js';
 
     const core = runCoreSystemsTests();
     const flywheel = runCoupledFlywheelTests();
@@ -59,6 +61,8 @@
     const anim = runAnimationEffectsTests();
     const audio = runAudioTests();
     const prog = runProgressionTests();
+    const tach = runTachometerTests();
+    const inputSuite = runInputTests();
 
     const format = (r) => `${r.passed ? '[PASS]' : '[FAIL]'} ${r.name}${r.error ? ` — ${r.error}` : ''}`;
     const allResults = [
@@ -100,11 +104,17 @@
       '',
       '=== Progression & Save System (Phase 18) ===',
       ...prog.results.map(format),
+      '',
+      '=== Tachometer Gauge & Drive Physics ===',
+      ...tach.results.map(format),
+      '',
+      '=== Input Manager & Scaling ===',
+      ...inputSuite.results.map(format),
     ];
 
-    const total = core.total + flywheel.total + vent.total + shadow.total + hud.total + level1.total + level2.total + level3.total + level4.total + level5.total + anim.total + audio.total + prog.total;
-    const passed = core.passed + flywheel.passed + vent.passed + shadow.passed + hud.passed + level1.passed + level2.passed + level3.passed + level4.passed + level5.passed + anim.passed + audio.passed + prog.passed;
-    const failed = core.failed + flywheel.failed + vent.failed + shadow.failed + hud.failed + level1.failed + level2.failed + level3.failed + level4.failed + level5.failed + anim.failed + audio.failed + prog.failed;
+    const total = core.total + flywheel.total + vent.total + shadow.total + hud.total + level1.total + level2.total + level3.total + level4.total + level5.total + anim.total + audio.total + prog.total + tach.total + inputSuite.total;
+    const passed = core.passed + flywheel.passed + vent.passed + shadow.passed + hud.passed + level1.passed + level2.passed + level3.passed + level4.passed + level5.passed + anim.passed + audio.passed + prog.passed + tach.passed + inputSuite.passed;
+    const failed = core.failed + flywheel.failed + vent.failed + shadow.failed + hud.failed + level1.failed + level2.failed + level3.failed + level4.failed + level5.failed + anim.failed + audio.failed + prog.failed + tach.failed + inputSuite.failed;
     allResults.push('', `Total Summary: ${passed}/${total} passed, ${failed} failed`);
 
     document.title = `${failed === 0 ? 'PASS' : 'FAIL'} (${passed}/${total}) - MAGMA TACHOMETER Tests`;
