@@ -241,6 +241,9 @@ export class IsoRenderer {
   // Layer 5: Player & 3-second delayed shadow (2D world position projected to isometric 2.5D)
   _renderPlayer(ctx, camera, sceneData) {
     if (sceneData.shadow && sceneData.shadow.active && sceneData.shadow.wx !== null) {
+      if (Array.isArray(sceneData.shadowTrail) && sceneData.shadowTrail.length > 0) {
+        this._renderShadowTrail(ctx, camera, sceneData.shadowTrail);
+      }
       this._renderShadowEcho(ctx, camera, sceneData.shadow, sceneData.animTime || 0);
     }
 
@@ -279,6 +282,20 @@ export class IsoRenderer {
     ctx.beginPath();
     ctx.arc(pos.x, pos.y - height * 0.6, 4.5 * z, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
+  }
+
+  _renderShadowTrail(ctx, camera, trail) {
+    const z = camera.zoom;
+    ctx.save();
+    for (const pt of trail) {
+      const pos = camera.worldToScreen(pt.wx, pt.wy, 0);
+      const alpha = Math.max(0.12, 0.5 * (1 - pt.ageRatio));
+      ctx.fillStyle = `rgba(255, 78, 78, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y, 6 * z * (1 - pt.ageRatio * 0.4), 3 * z * (1 - pt.ageRatio * 0.4), 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 

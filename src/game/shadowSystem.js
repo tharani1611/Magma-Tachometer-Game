@@ -95,6 +95,21 @@ export class ShadowSystem {
     return this.autoRepeatInputs;
   }
 
+  getTrailPoints(steps = 4, spacingMs = 280) {
+    if (!this.active) {
+      return [];
+    }
+    const baseTargetMs = this.currentTimeMs - this.delayMs;
+    const points = [];
+    for (let i = 1; i <= steps; i += 1) {
+      const sample = this.history.sampleAt(baseTargetMs - i * spacingMs);
+      if (sample.ready) {
+        points.push({ wx: sample.wx, wy: sample.wy, ageRatio: i / (steps + 1) });
+      }
+    }
+    return points;
+  }
+
   getSnapshot() {
     return {
       active: this.active,

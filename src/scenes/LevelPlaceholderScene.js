@@ -719,6 +719,7 @@ export class LevelPlaceholderScene {
             ? this.level4Controller.bridgeSystem?.getAllBridges() || []
             : [],
         shadow: this.shadowSystem.getSnapshot(),
+        shadowTrail: this.shadowSystem.getTrailPoints(4, 280),
       },
       context
     );
