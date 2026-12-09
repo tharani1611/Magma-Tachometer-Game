@@ -163,6 +163,7 @@ export class LevelPlaceholderScene {
     this.lastRpmZone = null;
     this.animationManager.reset();
     this.effectsManager.reset();
+    this.hud.tachometerGauge.reset();
     this.simulationTimeMs = 0;
     this.shadowSystem.reset(0);
     this.shadowSystem.update(0, this.playerController.getSnapshot());
@@ -403,6 +404,7 @@ export class LevelPlaceholderScene {
     const machines = this.machineManager.getAllMachines();
     this.rpmController.computeCoupledDriveRpm(machines);
     this.rpmController.update(dt);
+    this.hud.tachometerGauge.updatePeak(this.rpmController.currentRpm, dt);
     this.heatSystem.update(dt, this.rpmController.currentRpm);
 
     const startId = (LEVEL_DATA[config.LEVELS[this.levelIndex].id] || LEVEL_DATA[1]).startStationId;
