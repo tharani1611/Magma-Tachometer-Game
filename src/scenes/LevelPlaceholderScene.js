@@ -142,6 +142,17 @@ export class LevelPlaceholderScene {
     }
   }
 
+  _syncPausedState(paused, context) {
+    if (paused) {
+      this.pauseManager.pause();
+    } else {
+      this.pauseManager.resume();
+    }
+    this.ventSystem.setPaused(paused);
+    this.level2Controller?.setPaused(paused);
+    context.audio?.setPaused(paused);
+  }
+
   _loadLevelData(context) {
     const level = context.config.LEVELS[this.levelIndex];
     const data = LEVEL_DATA[level.id] || LEVEL_DATA[1];
@@ -226,10 +237,13 @@ export class LevelPlaceholderScene {
 
     // Pause / Resume toggle
     if (input.wasKeyPressed('KeyP') || input.wasKeyPressed('Escape')) {
+      if (this.activeLevelController && this.activeLevelController.outcome !== LEVEL_OUTCOME.PLAYING) {
+        context.audio?.playBack();
+        sceneManager.switchTo('title');
+        return;
+      }
       const nowPaused = this.pauseManager.toggle();
-      this.ventSystem.setPaused(nowPaused);
-      this.level2Controller?.setPaused(nowPaused);
-      context.audio?.setPaused(nowPaused);
+      this._syncPausedState(nowPaused, context);
       context.audio?.[nowPaused ? 'playBack' : 'playSelect']();
       return;
     }
@@ -242,9 +256,7 @@ export class LevelPlaceholderScene {
       this.hud.handleClick(input.pointer.x, input.pointer.y, {
         pauseManager: this.pauseManager,
         onResume: () => {
-          this.pauseManager.resume();
-          this.ventSystem.setPaused(false);
-          this.level2Controller?.setPaused(false);
+          this._syncPausedState(false, context);
           context.audio?.playSelect();
         },
         onRestart: () => {
@@ -256,9 +268,7 @@ export class LevelPlaceholderScene {
           sceneManager.switchTo('title');
         },
       });
-      this.ventSystem.setPaused(this.pauseManager.isPaused());
-      this.level2Controller?.setPaused(this.pauseManager.isPaused());
-      context.audio?.setPaused(this.pauseManager.isPaused());
+      this._syncPausedState(this.pauseManager.isPaused(), context);
       return;
     }
 
@@ -274,8 +284,7 @@ export class LevelPlaceholderScene {
       } else if (input.wasKeyPressed('Enter') || input.wasKeyPressed('Space')) {
         const action = this.pauseManager.getFocusedAction();
         if (action === 'resume') {
-          this.pauseManager.resume();
-          this.ventSystem.setPaused(false);
+          this._syncPausedState(false, context);
           context.audio?.playSelect();
         } else if (action === 'restart') {
           context.audio?.playSelect();
