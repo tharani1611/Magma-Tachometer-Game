@@ -1,4 +1,5 @@
 import { TutorialManager } from '../game/tutorialManager.js';
+import { drawBronzeButton, hitTestRect } from '../ui/uiComponents.js';
 
 export const LEVEL_1_LESSONS = Object.freeze([
   Object.freeze({
@@ -153,7 +154,7 @@ export class Level1Controller {
     return false;
   }
 
-  render(ctx, pointer, logicalWidth, logicalHeight) {
+  render(ctx, pointer, logicalWidth, logicalHeight, _playerController = null, { showOutcomeModal = true } = {}) {
     this.uiRects = {
       retryBtn: null,
       skipBtn: null,
@@ -165,7 +166,7 @@ export class Level1Controller {
 
     this._renderTutorialCard(ctx, pointer);
 
-    if (this.outcome !== LEVEL_OUTCOME.PLAYING) {
+    if (showOutcomeModal && this.outcome !== LEVEL_OUTCOME.PLAYING) {
       this._renderOutcomeModal(ctx, pointer, logicalWidth, logicalHeight);
     }
   }
@@ -296,24 +297,10 @@ export class Level1Controller {
   }
 
   _drawSmallBtn(ctx, rect, label, pointer, accent = false) {
-    const hovered = this._hit(pointer.x, pointer.y, rect);
-    ctx.fillStyle = hovered
-      ? 'rgba(156, 88, 38, 0.92)'
-      : accent
-        ? 'rgba(110, 58, 24, 0.88)'
-        : 'rgba(34, 20, 14, 0.88)';
-    ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
-    ctx.strokeStyle = hovered || accent ? '#ffbe73' : '#b8763e';
-    ctx.lineWidth = hovered ? 2 : 1.5;
-    ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#fff6e8';
-    ctx.font = '600 12px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(label, rect.x + rect.w / 2, rect.y + rect.h / 2 + 4);
+    drawBronzeButton(ctx, rect, label, pointer, { enabled: true, accent, fontSize: 12 });
   }
 
   _hit(px, py, rect) {
-    return Boolean(rect && px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h);
+    return hitTestRect(px, py, rect);
   }
 }
