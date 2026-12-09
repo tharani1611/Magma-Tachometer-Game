@@ -215,6 +215,9 @@ export class Hud {
     // 5. Bottom-Center System Status Panel (Vent, Shadow, Machine Connections)
     this._renderSystemsPanel(ctx, { vents, shadow, machineManager, pauseManager });
 
+    // 5b. Bottom-Right Camera & Quick Controls Card
+    this._renderCameraToolbar(ctx, state.cameraZoom ?? 1.0, context);
+
     // 6. Missing Approved Image Notice (if asset unavailable)
     if (!state.bgImage) {
       ctx.textAlign = 'right';
@@ -527,6 +530,58 @@ export class Hud {
 
       this.pauseOptionRects.push({ id: opt.id, rect });
     });
+  }
+
+  _renderCameraToolbar(ctx, cameraZoom, context) {
+    this.cameraButtons = [];
+    const x = 924;
+    const y = 548;
+    const w = 328;
+    const h = 148;
+    const pointer = context.input.pointer;
+
+    ctx.fillStyle = 'rgba(16, 10, 8, 0.90)';
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = '#c88749';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, w, h);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#f0b66d';
+    ctx.font = '700 12px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('CAMERA & VIEWPORT', x + 16, y + 24);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#d8bfa6';
+    ctx.font = '600 12px Consolas, "Courier New", monospace';
+    ctx.fillText(`Zoom: ${cameraZoom.toFixed(2)}x`, x + w - 16, y + 24);
+
+    const btns = [
+      { action: 'zoom_out', label: 'Zoom - (Q)', rect: { x: x + 16, y: y + 38, w: 94, h: 32 } },
+      { action: 'zoom_in', label: 'Zoom + (E)', rect: { x: x + 117, y: y + 38, w: 94, h: 32 } },
+      { action: 'reset', label: 'Reset (R)', rect: { x: x + 218, y: y + 38, w: 94, h: 32 } },
+    ];
+
+    for (const btn of btns) {
+      this._drawTopBarButton(ctx, btn.rect, btn.label, pointer, false);
+      this.cameraButtons.push({ action: btn.action, rect: btn.rect });
+    }
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#bfa188';
+    ctx.font = '400 11px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('Pan: Arrow Keys or Drag Map  •  Wheel: Zoom', x + 16, y + 96);
+    ctx.fillText('Keys 1–5: Switch Unlocked Levels  •  M: Mute', x + 16, y + 116);
+
+    if (context.settings?.showTelemetry && context.engine) {
+      ctx.fillStyle = 'rgba(220, 235, 200, 0.85)';
+      ctx.font = '600 11px Consolas, "Courier New", monospace';
+      ctx.fillText(
+        `FPS: ${context.engine.metrics.fps} | Scale: ${context.engine.metrics.displayScale.toFixed(2)}x`,
+        x + 16,
+        y + 136
+      );
+    }
   }
 
   _drawTopBarButton(ctx, rect, label, pointer, active = false) {
