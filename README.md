@@ -91,3 +91,137 @@ Each level challenges you to restore and stabilize volcanic foundry machinery wi
 - **HTML5 2D Canvas API** (8-layer isometric 2.5D renderer, analog gauges, particle effects)
 - **Web Audio API** (Synthesized ambient soundscape and SFX)
 - **Web Storage API (`localStorage`)** (Client-side settings and campaign save data)
+
+---
+
+## Project Folder Structure
+
+```text
+MAGMA_TACHOMETER/
+├── index.html                      # Entry HTML viewport & canvas container
+├── style.css                       # Responsive 16:9 layout & error banner styles
+├── config.js                       # Centralized game, physics, camera & level config
+├── game.js                         # Application bootstrap & scene registration
+├── README.md
+├── assets/
+│   └── images/                     # Level 1–5 volcanic foundry background artwork
+│       ├── level-1.png
+│       ├── level-2.png
+│       ├── level-3.png
+│       ├── level-4.png
+│       └── level-5.png
+├── src/
+│   ├── audio/
+│   │   └── soundEvents.js          # Web Audio event profiles & deduplicating dispatcher
+│   ├── core/
+│   │   ├── AssetLoader.js
+│   │   ├── AudioManager.js
+│   │   ├── Engine.js
+│   │   ├── ErrorReporter.js
+│   │   ├── InputManager.js
+│   │   ├── saveManager.js
+│   │   ├── SceneManager.js
+│   │   ├── settingsManager.js
+│   │   └── StorageManager.js
+│   ├── data/
+│   │   └── levelData.js            # 2D station graphs, machinery, vents, surges & bridges
+│   ├── effects/
+│   │   └── Atmosphere.js           # Menu drifting embers, smoke & forge vignette
+│   ├── game/
+│   │   ├── chainReactionSystem.js
+│   │   ├── crustSystem.js
+│   │   ├── energyDistributor.js
+│   │   ├── feedbackManager.js
+│   │   ├── finalSynchronization.js
+│   │   ├── flywheelSystem.js
+│   │   ├── gearRoutingSystem.js
+│   │   ├── gearSystem.js
+│   │   ├── hazardManager.js
+│   │   ├── heatSystem.js
+│   │   ├── lavaSurgeSystem.js
+│   │   ├── lessonManager.js
+│   │   ├── levelObjectiveManager.js
+│   │   ├── machineComponents.js
+│   │   ├── machineManager.js
+│   │   ├── movementHistory.js
+│   │   ├── movingBridgeSystem.js
+│   │   ├── pathManager.js
+│   │   ├── pauseManager.js
+│   │   ├── playerController.js
+│   │   ├── progressionManager.js
+│   │   ├── reactorManager.js
+│   │   ├── reactorStageManager.js
+│   │   ├── routeAccessManager.js
+│   │   ├── rpmController.js
+│   │   ├── sequenceManager.js
+│   │   ├── shadowSystem.js
+│   │   ├── shaftNetworkSystem.js
+│   │   ├── shaftSystem.js
+│   │   ├── stabilitySystem.js
+│   │   ├── stationInteraction.js
+│   │   ├── stationManager.js
+│   │   ├── tutorialManager.js
+│   │   └── ventSystem.js
+│   ├── levels/
+│   │   ├── level1.js               # Infernal Kingdom (7-lesson tutorial)
+│   │   ├── level2.js               # Ashen Rift Valley
+│   │   ├── level3.js               # Obsidian Clockwork Empire
+│   │   ├── level4.js               # Shattered Magma Highlands
+│   │   └── level5.js               # Primordial Caldera
+│   ├── math/
+│   │   └── IsoProjection.js        # 2D <-> isometric 2.5D projection math
+│   ├── render/
+│   │   ├── animationManager.js
+│   │   ├── backgroundFallback.js
+│   │   ├── Camera2D.js
+│   │   ├── DepthSorter.js
+│   │   ├── effectsManager.js
+│   │   ├── IsoRenderer.js
+│   │   ├── machineryRenderer.js
+│   │   └── particleSystem.js
+│   ├── scenes/
+│   │   ├── BootScene.js
+│   │   ├── LevelPlaceholderScene.js
+│   │   └── TitleScene.js
+│   └── ui/
+│       ├── controlPanel.js
+│       ├── hud.js
+│       ├── levelSelect.js
+│       ├── resultsScreen.js
+│       ├── tachometerGauge.js
+│       └── uiComponents.js
+└── tests/
+    ├── testRunner.html             # Browser test runner (15 suites, 59 tests)
+    ├── runTests.mjs                # Headless Node.js test runner
+    ├── animationEffectsTests.js
+    ├── audioTests.js
+    ├── basaltVentTests.js
+    ├── coreSystemsTests.js
+    ├── coupledFlywheelTests.js
+    ├── hudFeedbackTests.js
+    ├── inputTests.js
+    ├── level1Tests.js
+    ├── level2Tests.js
+    ├── level3Tests.js
+    ├── level4Tests.js
+    ├── level5Tests.js
+    ├── progressionTests.js
+    ├── shadowTests.js
+    └── tachometerTests.js
+```
+
+---
+
+## How to Run Locally
+
+Because the game uses standard ES Modules (`<script type="module">`), serve the repository folder over any local static HTTP server (no backend or build step required):
+
+```bash
+# Option 1: Python built-in static server
+python -m http.server 8123
+
+# Option 2: Node.js static server
+npx serve -l 8123
+```
+
+Then open `http://localhost:8123` in any modern desktop or mobile browser.
