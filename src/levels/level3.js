@@ -100,14 +100,31 @@ export class Level3Controller {
       return;
     }
 
-    const { machineManager, heatSystem, playerController, input } = gameState;
+    const { machineManager, heatSystem, playerController, input, audio } = gameState;
 
-    // Keyboard shortcuts at ROUTER
-    if (input && this.canRouteGears(playerController)) {
-      if (input.wasKeyPressed('Comma')) {
-        this.gearRouting.cycleRouteA(machineManager.gearSystem);
-      } else if (input.wasKeyPressed('Period')) {
-        this.gearRouting.cycleRouteB(machineManager.gearSystem);
+    // Keyboard shortcuts at ROUTER (, / .) and Flywheels/Console (Enter / G)
+    if (input) {
+      if (this.canRouteGears(playerController)) {
+        if (input.wasKeyPressed('Comma')) {
+          this.gearRouting.cycleRouteA(machineManager.gearSystem);
+          audio?.playSelect();
+        } else if (input.wasKeyPressed('Period')) {
+          this.gearRouting.cycleRouteB(machineManager.gearSystem);
+          audio?.playSelect();
+        }
+      }
+
+      if (input.wasKeyPressed('Enter') || input.wasKeyPressed('KeyG')) {
+        if (playerController?.state === 'IDLE' && playerController.currentStationId === 'st-console') {
+          const res = this.triggerConsoleReaction(playerController, machineManager);
+          audio?.[res.ok ? 'playSelect' : 'playBack']();
+        } else if (
+          playerController?.state === 'IDLE' &&
+          ['st-west', 'st-north', 'st-east'].includes(playerController.currentStationId)
+        ) {
+          const res = this.engageCurrentStationInSequence(playerController, machineManager);
+          audio?.[res.ok ? 'playSelect' : 'playBack']();
+        }
       }
     }
 
