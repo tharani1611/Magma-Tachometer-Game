@@ -37,6 +37,48 @@ export class MachineryRenderer {
       ctx.stroke();
     }
     ctx.setLineDash([]);
+
+    // Render external gear pair mesh links and tooth ratio badges
+    const gears = machineManager.gearSystem.getAllConnections();
+    for (const g of gears) {
+      const mDriver = machineManager.getMachine(g.driverGear);
+      const mDriven = machineManager.getMachine(g.drivenGear);
+      if (!mDriver || !mDriven) {
+        continue;
+      }
+      const pA = camera.worldToScreen(mDriver.wx, mDriver.wy, 16);
+      const pB = camera.worldToScreen(mDriven.wx, mDriven.wy, 16);
+      const fwDriver = machineManager.flywheelSystem.getFlywheel(g.driverGear);
+      const activeFlow = g.connected && fwDriver && fwDriver.currentRpm > 0;
+
+      if (!g.connected) {
+        ctx.setLineDash([4 * z, 5 * z]);
+        ctx.strokeStyle = 'rgba(166, 84, 78, 0.45)';
+        ctx.lineWidth = 2 * z;
+      } else {
+        ctx.setLineDash([]);
+        ctx.strokeStyle = activeFlow ? '#7ee787' : 'rgba(240, 182, 109, 0.72)';
+        ctx.lineWidth = 2.5 * z;
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+
+      // Tooth ratio midpoint pill
+      const mx = (pA.x + pB.x) * 0.5;
+      const my = (pA.y + pB.y) * 0.5;
+      const label = g.connected ? `${g.driverTeeth}T:${g.drivenTeeth}T` : 'GEAR OFF';
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(18, 10, 8, 0.85)';
+      ctx.fillRect(mx - 26 * z, my - 8 * z, 52 * z, 14 * z);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = g.connected ? (activeFlow ? '#7ee787' : '#ffbe73') : '#ff8c7a';
+      ctx.font = `700 ${Math.max(9, Math.round(9 * z))}px Consolas, "Courier New", monospace`;
+      ctx.fillText(label, mx, my + 2.5 * z);
+    }
+
     ctx.restore();
   }
 
