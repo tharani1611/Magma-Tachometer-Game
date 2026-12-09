@@ -597,7 +597,7 @@ export class LevelPlaceholderScene {
       se.emit(SOUND_EVENTS.SHADOW_WARNING, nowMs);
     }
 
-    // Level completion & Final reactor victory
+    // Level completion, failure & final reactor victory
     if (this.activeLevelController && this.activeLevelController.outcome !== this.lastOutcome) {
       if (this.activeLevelController.outcome === LEVEL_OUTCOME.WON) {
         const level = context.config.LEVELS[this.levelIndex];
@@ -614,6 +614,11 @@ export class LevelPlaceholderScene {
           elapsedSec: this.simulationTimeMs / 1000,
           tutorialMastery,
         });
+      } else if (this.activeLevelController.outcome === LEVEL_OUTCOME.LOST) {
+        se.emit(SOUND_EVENTS.LEVEL_FAILED, nowMs);
+        if (context.settings?.atmosphere !== 'off') {
+          this.camera?.triggerShake(8.0);
+        }
       }
       this.lastOutcome = this.activeLevelController.outcome;
     }
