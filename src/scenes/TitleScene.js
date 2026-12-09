@@ -32,7 +32,7 @@ export class TitleScene {
     this.transitionAlpha = 1;
     this.toastMessage = '';
     this.toastTimer = 0;
-    this.lastHoveredId = null;
+    this.resetConfirmPending = false;
   }
 
   onEnter(_params, context) {
@@ -145,6 +145,7 @@ export class TitleScene {
     this.activeView = viewName;
     this.subFocusIndex = initialIndex;
     this.transitionAlpha = 0;
+    this.resetConfirmPending = false;
   }
 
   _closeSubView(context) {
@@ -580,27 +581,27 @@ export class TitleScene {
     this._renderModalTitle(
       ctx,
       'HOW TO PLAY',
-      'Core mechanics of the MAGMA TACHOMETER foundry.'
+      'Core mechanics and controls of the MAGMA TACHOMETER foundry.'
     );
 
     const { X, Y } = MODAL_RECT;
     const sections = [
-      ['Station-Based Movement', 'Navigate between fixed mechanical stations across each 2D foundry floor.'],
-      ['Interactive Controls', 'Engage levers, valves, and governors to balance thermal flow.'],
-      ['Coupled Flywheel RPM', 'Keep linked flywheels within safe operating RPM—avoid stalls and overspeed.'],
-      ['Basalt Vent Lifecycle', 'Monitor vents as they charge, erupt, and cool before routing power.'],
-      ['3-Second Shadow Hazard', 'Watch for 3.0s delayed shadow telegraphs and clear danger zones in time.'],
+      ['Navigation & Camera', 'WASD or Click connected stations to move • Arrows/Drag: Pan • Wheel/Q/E: Zoom • R: Reset'],
+      ['Machinery & Tachometer', 'Space/F: Power • Tab: Cycle Machine • Z/X/C: Lever Notch 1–3 • [/]: Gear Ratio 1:1–3:1'],
+      ['Safe RPM & Heat Governance', 'Keep flywheels in 400–800 RPM (Target 650). Exceeding 1000 Redline builds Heat (100% = Fail).'],
+      ['Basalt Vents & Lava Surges', 'Read 7-state vent cycles & surges—avoid eruptions and use temporary basalt crusts wisely.'],
+      ['3-Second Delayed Shadow', 'Your echo replays exact world coordinates 3.0s later. Break overlap before contact!'],
     ];
 
     sections.forEach(([heading, body], idx) => {
-      const rowY = Y + 118 + idx * 58;
+      const rowY = Y + 116 + idx * 58;
       ctx.textAlign = 'left';
       ctx.fillStyle = '#f0b66d';
       ctx.font = '700 15px "Segoe UI", system-ui, sans-serif';
       ctx.fillText(heading, X + 32, rowY);
 
       ctx.fillStyle = '#e6d2c0';
-      ctx.font = '400 14px "Segoe UI", system-ui, sans-serif';
+      ctx.font = '400 13px "Segoe UI", system-ui, sans-serif';
       ctx.fillText(body, X + 32, rowY + 21);
     });
   }
