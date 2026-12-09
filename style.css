@@ -42,16 +42,23 @@ body {
   outline: none;
 }
 
+#game-canvas:focus-visible {
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(240, 182, 109, 0.75);
+}
+
 #error-banner {
   position: absolute;
   bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
   max-width: min(92vw, 920px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 10px 16px;
   border-radius: 6px;
   border: 1px solid rgba(255, 112, 67, 0.55);
-  background: rgba(24, 12, 10, 0.92);
+  background: rgba(24, 12, 10, 0.94);
   color: #ffd5c2;
   font-size: 13px;
   line-height: 1.4;
@@ -59,6 +66,30 @@ body {
   pointer-events: auto;
 }
 
+#error-banner .error-banner-dismiss {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(240, 182, 109, 0.5);
+  background: rgba(92, 48, 22, 0.85);
+  color: #fff2dc;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#error-banner .error-banner-dismiss:hover {
+  background: rgba(156, 88, 38, 0.95);
+}
+
 #error-banner.hidden {
   display: none;
+}
+
+.noscript-notice {
+  position: absolute;
+  padding: 14px 20px;
+  border: 1px solid #c88749;
+  background: #1a0f0b;
+  color: #ffe5c4;
+  font-size: 14px;
 }
