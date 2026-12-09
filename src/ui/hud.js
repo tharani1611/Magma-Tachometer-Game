@@ -442,14 +442,15 @@ export class Hud {
     }
 
     ctx.textAlign = 'left';
-    ctx.font = '600 12px Consolas, "Courier New", monospace';
+    ctx.font = '600 11px Consolas, "Courier New", monospace';
 
     if (vents && vents.length > 0) {
       const vent = vents[0];
       const rem = Math.max(0, vent.stateDuration - vent.stateTimer).toFixed(1);
       ctx.fillStyle = '#fff2e2';
+      const ventLabel = vent.label.length > 18 ? `${vent.label.slice(0, 17)}…` : vent.label;
       ctx.fillText(
-        `Vent (${vent.label}): ${vent.state} (${rem}s) | Pressure ${Math.round(vent.pressure * 100)}%`,
+        `Vent (${ventLabel}): ${vent.state} (${rem}s) • ${Math.round(vent.pressure * 100)}%`,
         x + 16,
         y + 52
       );
@@ -476,7 +477,7 @@ export class Hud {
 
       ctx.fillStyle = '#d8bfa6';
       ctx.fillText(
-        `Connections: Shafts ${connectedShafts}/${shafts.length} | Gears ${connectedGears}/${gears.length} | Active ${activeMachines}/${totalMachines}`,
+        `Links: Shafts ${connectedShafts}/${shafts.length} | Gears ${connectedGears}/${gears.length} | Active ${activeMachines}/${totalMachines}`,
         x + 16,
         y + 108
       );
@@ -485,7 +486,7 @@ export class Hud {
     ctx.fillStyle = '#bfa188';
     ctx.font = '400 11px "Segoe UI", system-ui, sans-serif';
     ctx.fillText(
-      'WASD/Click: Move | Space/F: Power | Z/X/C: Lever | [/]: Gear | P: Pause | Arrows/Drag: Pan',
+      'WASD/Click: Move | Space/F: Power | Z/X/C: Lever | [/]: Gear | P: Pause',
       x + 16,
       y + 134
     );
