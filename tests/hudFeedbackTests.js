@@ -1,5 +1,7 @@
 import { PauseManager } from '../src/game/pauseManager.js';
 import { FeedbackManager } from '../src/game/feedbackManager.js';
+import { Hud } from '../src/ui/hud.js';
+import { ResultsScreen } from '../src/ui/resultsScreen.js';
 
 function assertEqual(actual, expected, label = '') {
   if (actual !== expected) {
@@ -69,6 +71,53 @@ export function runHudFeedbackTests() {
     assertEqual(labels.includes('VENT WARNING'), true, 'VENT WARNING detected');
     assertEqual(labels.includes('CRUST FRACTURE'), true, 'CRUST FRACTURE detected');
     assertEqual(labels.includes('SHADOW APPROACHING'), true, 'SHADOW APPROACHING detected');
+  });
+
+  test('Hud handles Mute, Restart, Pause, and Camera toolbar clicks', () => {
+    const hud = new Hud();
+    const pm = new PauseManager();
+    let mutedToggled = false;
+    let restarted = false;
+    let camAction = null;
+
+    hud.cameraButtons = [{ action: 'zoom_in', rect: { x: 1041, y: 586, w: 94, h: 32 } }];
+
+    assertEqual(hud.isPointInHudControls(950, 30, false), true, 'Mute button hit detected');
+    assertEqual(hud.isPointInHudControls(1050, 30, false), true, 'Restart button hit detected');
+    assertEqual(hud.isPointInHudControls(1060, 600, false), true, 'Camera toolbar hit detected');
+
+    hud.handleClick(950, 30, {
+      pauseManager: pm,
+      onToggleMute: () => { mutedToggled = true; },
+    });
+    hud.handleClick(1050, 30, {
+      pauseManager: pm,
+      onRestart: () => { restarted = true; },
+    });
+    hud.handleClick(1060, 600, {
+      pauseManager: pm,
+      onCameraAction: (a) => { camAction = a; },
+    });
+
+    assertEqual(mutedToggled, true, 'Mute callback invoked');
+    assertEqual(restarted, true, 'Restart callback invoked');
+    assertEqual(camAction, 'zoom_in', 'Camera zoom_in callback invoked');
+  });
+
+  test('ResultsScreen routes Next, Replay, and Main Menu button clicks', () => {
+    const rs = new ResultsScreen();
+    let clickedAction = null;
+    rs.buttons = [
+      { rect: { x: 100, y: 200, w: 120, h: 40 }, action: 'onNext' },
+      { rect: { x: 240, y: 200, w: 120, h: 40 }, action: 'onRestart' },
+      { rect: { x: 380, y: 200, w: 120, h: 40 }, action: 'onMenu' },
+    ];
+
+    rs.handleClick(150, 220, { onNext: () => { clickedAction = 'next'; } });
+    assertEqual(clickedAction, 'next', 'Next Level callback invoked');
+
+    rs.handleClick(400, 220, { onMenu: () => { clickedAction = 'menu'; } });
+    assertEqual(clickedAction, 'menu', 'Main Menu callback invoked');
   });
 
   return {
