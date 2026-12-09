@@ -112,6 +112,28 @@ export function runLevel4Tests() {
     assertEqual(l4.outcome, LEVEL_OUTCOME.WON, 'Level 4 Won');
   });
 
+  // 4. Keyboard shortcuts at BRIDGE and JUNCTION stations
+  test('Level 4 supports Comma/Period shortcuts at BRIDGE and JUNCTION stations', () => {
+    const { player, mm, heat, l4 } = createHarness();
+    player.placeAtStation('st-bridge-ctrl');
+    l4.update(0.1, {
+      machineManager: mm,
+      heatSystem: heat,
+      playerController: player,
+      input: { wasKeyPressed: (c) => c === 'Comma' },
+    });
+    assertEqual(l4.bridgeSystem.getBridge('br-l4-a').targetPositionIndex, 1, 'Bridge A cycled via Comma');
+
+    player.placeAtStation('st-junction');
+    l4.update(0.1, {
+      machineManager: mm,
+      heatSystem: heat,
+      playerController: player,
+      input: { wasKeyPressed: (c) => c === 'Period' },
+    });
+    assertEqual(l4.shaftNetwork.getAllJunctions()[1].connected, true, 'Shaft J2 toggled via Period');
+  });
+
   return {
     total: results.length,
     passed: results.filter((r) => r.passed).length,

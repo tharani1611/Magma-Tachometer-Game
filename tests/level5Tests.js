@@ -183,6 +183,23 @@ export function runLevel5Tests() {
     assertEqual(h.level5.outcome, LEVEL_OUTCOME.LOST, 'Level 5 Lost on critical overheat');
   });
 
+  // 3. Backspace shortcut restarts active stage cleanly
+  test('Level 5 supports Backspace shortcut to restart current stage', () => {
+    const h = createHarness();
+    h.level5.reactor.stageManager.stageHoldTimer = 0.5;
+    h.level5.update(0.1, {
+      machineManager: h.machineManager,
+      heatSystem: h.heatSystem,
+      stabilitySystem: h.stabilitySystem,
+      ventSystem: h.ventSystem,
+      shadowSystem: h.shadowSystem,
+      playerController: h.playerController,
+      hazardManager: h.hazardManager,
+      input: { wasKeyPressed: (c) => c === 'Backspace' },
+    });
+    assertEqual(h.level5.reactor.stageManager.stageHoldTimer, 0, 'Stage hold timer reset by Backspace');
+  });
+
   return {
     total: results.length,
     passed: results.filter((r) => r.passed).length,
