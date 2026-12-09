@@ -259,9 +259,10 @@ export class Hud {
   _renderWarningStrip(ctx, warnings) {
     const startX = 460;
     let curY = 78;
-    const maxShow = 4;
+    const maxShow = 3;
+    const shown = Math.min(maxShow, warnings.length);
 
-    for (let i = 0; i < Math.min(maxShow, warnings.length); i += 1) {
+    for (let i = 0; i < shown; i += 1) {
       const w = warnings[i];
       const isCrit = w.severity === 'critical';
       const boxW = 446;
@@ -275,14 +276,22 @@ export class Hud {
 
       ctx.textAlign = 'left';
       ctx.fillStyle = isCrit ? '#ff8c7a' : '#ffd87a';
-      ctx.font = '700 12px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText(`! ${w.label}:`, startX + 12, curY + 18);
+      ctx.font = '700 11.5px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText(`! ${w.label}:`, startX + 10, curY + 18);
 
       ctx.fillStyle = '#fff2e2';
-      ctx.font = '500 12px Consolas, "Courier New", monospace';
-      ctx.fillText(w.detail, startX + 165, curY + 18);
+      ctx.font = '500 11.5px Consolas, "Courier New", monospace';
+      const detail = w.detail.length > 36 ? `${w.detail.slice(0, 35)}…` : w.detail;
+      ctx.fillText(detail, startX + 162, curY + 18);
 
       curY += 32;
+    }
+
+    if (warnings.length > maxShow) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffd87a';
+      ctx.font = '700 11px Consolas, "Courier New", monospace';
+      ctx.fillText(`+${warnings.length - maxShow} more warning(s)`, startX + 444, curY + 11);
     }
   }
 
