@@ -11,8 +11,11 @@
 </head>
 <body>
   <main id="game-container" aria-label="MAGMA TACHOMETER Game Viewport">
-    <canvas id="game-canvas" width="1280" height="720"></canvas>
+    <canvas id="game-canvas" width="1280" height="720" tabindex="0" role="application" aria-label="MAGMA TACHOMETER interactive foundry canvas"></canvas>
     <div id="error-banner" class="hidden" role="alert" aria-live="polite"></div>
+    <noscript>
+      <p class="noscript-notice">MAGMA TACHOMETER requires JavaScript and HTML5 Canvas to run.</p>
+    </noscript>
   </main>
 
   <script type="module" src="./game.js"></script>
