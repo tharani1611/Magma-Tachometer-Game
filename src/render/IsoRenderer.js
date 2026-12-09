@@ -146,6 +146,35 @@ export class IsoRenderer {
       ctx.stroke();
       ctx.setLineDash([]);
     }
+
+    // Visualize moving mechanical bridges while in transition
+    const movingBridges = sceneData.movingBridges || [];
+    for (const br of movingBridges) {
+      if (!br.moving || !sceneData.stationManager) {
+        continue;
+      }
+      const targetPos = br.positions[br.targetPositionIndex];
+      if (!targetPos || !Array.isArray(targetPos.edge)) {
+        continue;
+      }
+      const stA = sceneData.stationManager.getStation(targetPos.edge[0]);
+      const stB = sceneData.stationManager.getStation(targetPos.edge[1]);
+      if (!stA || !stB) {
+        continue;
+      }
+      const pA = camera.worldToScreen(stA.wx, stA.wy, 0);
+      const pB = camera.worldToScreen(stB.wx, stB.wy, 0);
+      const progress = Math.min(1, br.moveTimer / Math.max(0.05, br.moveDuration));
+
+      ctx.setLineDash([6 * camera.zoom, 6 * camera.zoom]);
+      ctx.strokeStyle = 'rgba(110, 193, 255, 0.72)';
+      ctx.lineWidth = 4 * camera.zoom;
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pA.x + (pB.x - pA.x) * progress, pA.y + (pB.y - pA.y) * progress);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.restore();
   }
 

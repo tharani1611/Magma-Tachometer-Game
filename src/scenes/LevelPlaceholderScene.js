@@ -714,6 +714,10 @@ export class LevelPlaceholderScene {
           this.activeLevelController === this.level2Controller
             ? this.level2Controller.lavaSurgeSystem?.getAllSurges() || []
             : [],
+        movingBridges:
+          this.activeLevelController === this.level4Controller
+            ? this.level4Controller.bridgeSystem?.getAllBridges() || []
+            : [],
         shadow: this.shadowSystem.getSnapshot(),
       },
       context
