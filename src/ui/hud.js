@@ -184,14 +184,25 @@ export class Hud {
       ctx.fillText(`Missing BG: ${level.backgroundPath}`, LOGICAL_WIDTH - 24, LOGICAL_HEIGHT - 12);
     }
 
-    // 7. Active Level Controller UI (Tutorial Card & Win/Lose Modals)
+    // 7. Active Level Controller UI & Unified Results Screen
+    const hasOutcome = Boolean(state.levelController && state.levelController.outcome !== 'PLAYING');
     if (state.levelController) {
       state.levelController.render(
         ctx,
         context.input.pointer,
         LOGICAL_WIDTH,
         LOGICAL_HEIGHT,
-        player
+        player,
+        { showOutcomeModal: !(hasOutcome && state.resultsScreen) }
+      );
+    }
+    if (hasOutcome && state.resultsScreen && state.outcomeSummary) {
+      state.resultsScreen.render(
+        ctx,
+        context.input.pointer,
+        LOGICAL_WIDTH,
+        LOGICAL_HEIGHT,
+        state.outcomeSummary
       );
     }
 

@@ -18,6 +18,7 @@ import { PauseManager } from '../game/pauseManager.js';
 import { FeedbackManager } from '../game/feedbackManager.js';
 import { ControlPanel } from '../ui/controlPanel.js';
 import { Hud } from '../ui/hud.js';
+import { ResultsScreen } from '../ui/resultsScreen.js';
 import { Level1Controller, LEVEL_OUTCOME } from '../levels/level1.js';
 import { Level2Controller } from '../levels/level2.js';
 import { Level3Controller } from '../levels/level3.js';
@@ -65,6 +66,7 @@ export class LevelPlaceholderScene {
     this.effectsManager = new EffectsManager();
     this.controlPanel = new ControlPanel();
     this.hud = new Hud();
+    this.resultsScreen = new ResultsScreen();
     this.level1Controller = new Level1Controller();
     this.level2Controller = null;
     this.level3Controller = null;
@@ -297,7 +299,46 @@ export class LevelPlaceholderScene {
       return;
     }
 
-    // Level 1 Tutorial / Outcome UI clicks
+    // Outcome screen handling (clicks + keyboard) takes priority when level finished
+    if (this.activeLevelController && this.activeLevelController.outcome !== LEVEL_OUTCOME.PLAYING) {
+      if (this.activeLevelController === this.level5Controller) {
+        this.level5Controller.update(dt, this._getGameStateSnapshot());
+      }
+      const won = this.activeLevelController.outcome === LEVEL_OUTCOME.WON;
+      const callbacks = {
+        onNext: () => {
+          if (this.levelIndex + 1 < count) {
+            context.audio?.playSelect();
+            this.levelIndex += 1;
+            const nextLevel = config.LEVELS[this.levelIndex];
+            context.progression?.markLevelStarted(nextLevel.id);
+            this._loadLevelData(context);
+          }
+        },
+        onRestart: () => {
+          context.audio?.playSelect();
+          this._loadLevelData(context);
+        },
+        onMenu: () => {
+          context.audio?.playBack();
+          sceneManager.switchTo('title');
+        },
+      };
+      if (input.pointer.pressed) {
+        this.resultsScreen.handleClick(input.pointer.x, input.pointer.y, callbacks);
+      } else if (input.wasKeyPressed('Enter')) {
+        if (won && this.levelIndex + 1 < count) {
+          callbacks.onNext();
+        } else {
+          callbacks.onRestart();
+        }
+      } else if (input.wasKeyPressed('KeyR')) {
+        callbacks.onRestart();
+      }
+      return;
+    }
+
+    // Active Level Panel UI clicks
     if (
       input.pointer.pressed &&
       this.activeLevelController &&
@@ -313,13 +354,6 @@ export class LevelPlaceholderScene {
           audio: context.audio,
         }
       );
-      return;
-    }
-
-    if (this.activeLevelController && this.activeLevelController.outcome !== LEVEL_OUTCOME.PLAYING) {
-      if (this.activeLevelController === this.level5Controller) {
-        this.level5Controller.update(dt, this._getGameStateSnapshot());
-      }
       return;
     }
 
@@ -451,6 +485,7 @@ export class LevelPlaceholderScene {
         ...this._getGameStateSnapshot(),
         hazardManager: this.hazardManager,
         input,
+        audio: context.audio,
       });
     }
 
@@ -715,6 +750,22 @@ export class LevelPlaceholderScene {
         stationManager: this.stationManager,
         machineManager: this.machineManager,
         hud: this.hud,
+        resultsScreen: this.resultsScreen,
+        outcomeSummary: this.activeLevelController
+          ? {
+              won: this.activeLevelController.outcome === LEVEL_OUTCOME.WON,
+              levelId: level.id,
+              levelName: level.name,
+              reason: this.activeLevelController.outcomeReason,
+              elapsedSec: this.simulationTimeMs / 1000,
+              bestRecord: context.progression?.getBestRecord(level.id) || null,
+              tutorialMastery:
+                level.id === 1
+                  ? this.level1Controller.tutorial.lessonManager.getCounts()
+                  : null,
+              cinematicTime: this.level5Controller?.cinematicTime || 0,
+            }
+          : null,
         pauseManager: this.pauseManager,
         feedbackManager: this.feedbackManager,
         animationManager: this.animationManager,
