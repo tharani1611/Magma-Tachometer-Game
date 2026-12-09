@@ -523,6 +523,9 @@ export class LevelPlaceholderScene {
     if (this.heatSystem.state !== this.lastHeatState) {
       if (this.heatSystem.state === 'WARNING' || this.heatSystem.state === 'OVERHEATED') {
         se.emit(SOUND_EVENTS.OVERHEATING, nowMs);
+        if (this.heatSystem.state === 'OVERHEATED' && context.settings?.atmosphere !== 'off') {
+          this.camera?.triggerShake(6.5);
+        }
       } else if (this.lastHeatState === 'WARNING' && this.heatSystem.state === 'COOL') {
         se.emit(SOUND_EVENTS.COOLING_STABILIZED, nowMs);
       }
@@ -534,8 +537,12 @@ export class LevelPlaceholderScene {
     if (vent && vent.state !== this.lastVentState) {
       if (vent.state === 'PRESSURE_BUILDING') se.emit(SOUND_EVENTS.VENT_PRESSURE, nowMs);
       else if (vent.state === 'WARNING') se.emit(SOUND_EVENTS.VENT_WARNING, nowMs);
-      else if (vent.state === 'ERUPTION') se.emit(SOUND_EVENTS.VENT_ERUPTION, nowMs);
-      else if (vent.state === 'BASALT_CRUSTING') se.emit(SOUND_EVENTS.BASALT_CRUSTING, nowMs);
+      else if (vent.state === 'ERUPTION') {
+        se.emit(SOUND_EVENTS.VENT_ERUPTION, nowMs);
+        if (context.settings?.atmosphere !== 'off') {
+          this.camera?.triggerShake(5.0);
+        }
+      } else if (vent.state === 'BASALT_CRUSTING') se.emit(SOUND_EVENTS.BASALT_CRUSTING, nowMs);
       else if (vent.state === 'FRACTURE') se.emit(SOUND_EVENTS.CRUST_FRACTURE, nowMs);
       this.lastVentState = vent.state;
     }

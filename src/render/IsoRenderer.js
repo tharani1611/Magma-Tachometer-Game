@@ -24,8 +24,16 @@ export class IsoRenderer {
 
   renderScene(ctx, camera, sceneData, context) {
     const layers = this.config.RENDER_LAYERS;
+    const sx = camera?.shakeOffsetX || 0;
+    const sy = camera?.shakeOffsetY || 0;
 
     for (const layerName of layers) {
+      const applyWorldShake = layerName !== 'background' && layerName !== 'hud' && (sx !== 0 || sy !== 0);
+      if (applyWorldShake) {
+        ctx.save();
+        ctx.translate(sx, sy);
+      }
+
       switch (layerName) {
         case 'background':
           this._renderBackground(ctx, sceneData, context);
@@ -53,6 +61,10 @@ export class IsoRenderer {
           break;
         default:
           break;
+      }
+
+      if (applyWorldShake) {
+        ctx.restore();
       }
     }
   }

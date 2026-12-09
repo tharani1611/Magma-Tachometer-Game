@@ -21,6 +21,10 @@ export class Camera2D {
     this.zoom = this.camConfig.DEFAULT_ZOOM;
     this.targetZoom = this.camConfig.DEFAULT_ZOOM;
     this.responsiveScale = 1;
+    this.shakeIntensity = 0;
+    this.shakeTime = 0;
+    this.shakeOffsetX = 0;
+    this.shakeOffsetY = 0;
   }
 
   setPosition(wx, wy, immediate = false) {
@@ -63,9 +67,16 @@ export class Camera2D {
     this.setZoom(this.targetZoom + delta);
   }
 
+  triggerShake(intensity = 6) {
+    this.shakeIntensity = Math.max(this.shakeIntensity, Math.min(18, intensity));
+  }
+
   reset() {
     this.setPosition(2.0, 2.0, false);
     this.setZoom(this.camConfig.DEFAULT_ZOOM, false);
+    this.shakeIntensity = 0;
+    this.shakeOffsetX = 0;
+    this.shakeOffsetY = 0;
   }
 
   update(dt, displayMetrics = null) {
@@ -77,6 +88,17 @@ export class Camera2D {
     this.x += (this.targetX - this.x) * alpha;
     this.y += (this.targetY - this.y) * alpha;
     this.zoom += (this.targetZoom - this.zoom) * alpha;
+
+    if (this.shakeIntensity > 0.05 && dt > 0) {
+      this.shakeTime += dt * 42;
+      this.shakeOffsetX = Math.sin(this.shakeTime * 1.7) * this.shakeIntensity;
+      this.shakeOffsetY = Math.cos(this.shakeTime * 2.3) * this.shakeIntensity * 0.7;
+      this.shakeIntensity *= Math.exp(-7 * dt);
+    } else {
+      this.shakeIntensity = 0;
+      this.shakeOffsetX = 0;
+      this.shakeOffsetY = 0;
+    }
   }
 
   worldToScreen(wx, wy, elevation = 0) {
