@@ -1,3 +1,12 @@
+const PREVENT_DEFAULT_KEYS = new Set([
+  'Space',
+  'Tab',
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+]);
+
 /**
  * Keyboard and pointer input manager mapped to logical 1280x720 coordinates.
  */
@@ -77,6 +86,9 @@ export class InputManager {
   }
 
   _handleKeyDown(event) {
+    if (PREVENT_DEFAULT_KEYS.has(event.code)) {
+      event.preventDefault();
+    }
     if (!this.keysDown.has(event.code)) {
       this.keysPressed.add(event.code);
     }
