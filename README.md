@@ -42,3 +42,52 @@ Each level challenges you to restore and stabilize volcanic foundry machinery wi
 - **Level 3 — Obsidian Clockwork Empire**: Configure Route A and Route B gear tooth ratios at `ROUTER`, engage flywheels in strict order (`FW-WEST` → `FW-NORTH` → `FW-EAST` with `Enter`/`G` or UI button), and trigger the Chain Reaction at `CONSOLE`.
 - **Level 4 — Shattered Magma Highlands**: Align moving mechanical bridges at `BRIDGE` and reconnect shaft junctions `J1` and `J2` at `JUNCTION` so all flywheels stabilize and `SEAL` becomes accessible.
 - **Level 5 — Primordial Caldera**: Clear five connected reactor stages (Primary drive, Alpha coupled ring, Beta gear ring, Vent/Crust/3s Shadow reach to `TACH`, and Final Reactor Synchronization across all assemblies for 3.0s).
+
+---
+
+## Controls
+
+### Main Menu
+- **Navigate**: `W` / `S`, `Arrow Up` / `Arrow Down`, or mouse hover
+- **Select / Adjust**: `Enter` / `Space`, `A` / `D` or `Left` / `Right` (in Settings), or Left Click
+- **Back**: `Esc` / `Backspace` or click `Back to Menu (Esc)`
+
+### In-Game Navigation & Camera
+- **Move Between Connected Stations**: `W` / `A` / `S` / `D` or Left Click a connected station
+- **Pan Camera**: `Arrow Keys` or Click-and-Drag on the map
+- **Zoom Camera**: Mouse Wheel, `Q` / `E`, `-` / `+`, or the bottom-right `Camera & Viewport` buttons
+- **Reset Camera**: `R` or click `Reset (R)`
+- **Switch Unlocked Levels**: Keys `1`–`5`
+
+### Mechanical Station & HUD Controls
+- **Activate / Deactivate Machine**: `Space` / `F` or click `ACTIVATE / DEACTIVATE MACHINE`
+- **Cycle Machines at Station**: `Tab` or click machine tabs in the Control Panel
+- **Control Lever (Notch 1 / 2 / 3)**: `Z` / `X` / `C` or click Notch buttons
+- **Gear Ratio (1:1 / 2:1 / 3:1)**: `[` / `]` or click Gear buttons
+- **Level-Specific Controls**: `,` / `.` (Energy Shift in Level 2, Gear Routing in Level 3, Bridges & Shafts in Level 4, Beta Gear in Level 5), `Enter` / `G` (Engage / Trigger in Level 3), `Backspace` (Restart current stage in Level 5)
+- **Mute / Unmute Audio**: `M` or top-bar `MUTE (M)` button
+- **Pause / Resume**: `P` / `Esc` or top-bar `PAUSE (P)` button
+- **Outcome Overlay**: `Enter` (Next Level / Retry), `R` (Restart), `Esc` (Main Menu)
+
+---
+
+## Features
+
+- **Calibrated Analog Magma Tachometer**: Smoothly damped needle, peak-RPM hold tick, target (`650`) and redline (`1000`) markers, color-coded operating arcs, and live per-machine mini-tachometer in the Control Panel.
+- **Coupled Flywheel, Gear & Shaft Physics**: Real-time inertia, external gear tooth ratios (`Driver RPM × Driver Teeth / Driven Teeth` with direction inversion), and 1:1 shaft coupling.
+- **Deterministic Volcanic Hazards**: 7-state Basalt Vent lifecycle (`DORMANT` → `PRESSURE_BUILDING` → `WARNING` → `ERUPTION` → `BASALT_CRUSTING` → `FRACTURE` → `REACTIVATION`), periodic Lava Surges, and temporary basalt routes.
+- **Exact Three-Second Delayed Shadow**: Millisecond-indexed `MovementHistory` interpolation with breadcrumb trail visualization and overlap hazard detection.
+- **5-Level Campaign & Local Persistence**: Sequential unlocks (`Level 1`–`5`), best completion times, tutorial mastery tracking, and customizable audio/atmosphere settings stored locally in `localStorage`.
+- **Synthesized Web Audio**: Autoplay-safe Web Audio API synthesizer for volcanic ambient drones and deduplicated mechanical/warning sound effects.
+- **Responsive 16:9 Canvas Viewport**: Automatically scales `1280×720` logical space to fit desktop and smaller viewports cleanly with zero backend dependencies.
+
+---
+
+## Technologies Used
+
+- **HTML5** (Semantic viewport, accessible `<canvas>` container, inline SVG icon)
+- **CSS3** (Dynamic viewport layout, safe-area padding, responsive framing)
+- **Vanilla JavaScript (ES Modules)** (Modular game loop, physics, state management, and UI)
+- **HTML5 2D Canvas API** (8-layer isometric 2.5D renderer, analog gauges, particle effects)
+- **Web Audio API** (Synthesized ambient soundscape and SFX)
+- **Web Storage API (`localStorage`)** (Client-side settings and campaign save data)
