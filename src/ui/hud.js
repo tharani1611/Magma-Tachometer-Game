@@ -7,12 +7,20 @@ import { MagmaTachometerGauge } from './tachometerGauge.js';
 export class Hud {
   constructor() {
     this.pauseButtonRect = { x: 1138, y: 14, w: 116, h: 40 };
+    this.restartButtonRect = { x: 1026, y: 14, w: 102, h: 40 };
+    this.muteButtonRect = { x: 924, y: 14, w: 92, h: 40 };
+    this.cameraButtons = [];
     this.pauseOptionRects = [];
     this.tachometerGauge = new MagmaTachometerGauge();
   }
 
   isPointInHudControls(px, py, isPaused) {
-    if (this._pointInRect(px, py, this.pauseButtonRect)) {
+    if (
+      this._pointInRect(px, py, this.pauseButtonRect) ||
+      this._pointInRect(px, py, this.restartButtonRect) ||
+      this._pointInRect(px, py, this.muteButtonRect) ||
+      this.cameraButtons.some((b) => this._pointInRect(px, py, b.rect))
+    ) {
       return true;
     }
     if (isPaused) {
@@ -21,10 +29,27 @@ export class Hud {
     return false;
   }
 
-  handleClick(px, py, { pauseManager, onResume, onRestart, onMenu }) {
+  handleClick(px, py, { pauseManager, onResume, onRestart, onMenu, onToggleMute, onCameraAction }) {
     if (this._pointInRect(px, py, this.pauseButtonRect)) {
       pauseManager.toggle();
       return true;
+    }
+
+    if (this._pointInRect(px, py, this.restartButtonRect)) {
+      onRestart?.();
+      return true;
+    }
+
+    if (this._pointInRect(px, py, this.muteButtonRect)) {
+      onToggleMute?.();
+      return true;
+    }
+
+    for (const btn of this.cameraButtons) {
+      if (this._pointInRect(px, py, btn.rect)) {
+        onCameraAction?.(btn.action);
+        return true;
+      }
     }
 
     if (pauseManager.isPaused()) {
@@ -134,23 +159,37 @@ export class Hud {
       50
     );
 
-    // Pause Button
-    const pb = this.pauseButtonRect;
-    const pbHover = this._pointInRect(context.input.pointer.x, context.input.pointer.y, pb);
-    ctx.fillStyle = pauseManager.isPaused()
-      ? 'rgba(156, 88, 38, 0.92)'
-      : pbHover
-        ? 'rgba(92, 50, 24, 0.88)'
-        : 'rgba(34, 20, 14, 0.88)';
-    ctx.fillRect(pb.x, pb.y, pb.w, pb.h);
-    ctx.strokeStyle = '#c88749';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(pb.x, pb.y, pb.w, pb.h);
+    // Elapsed Timer & Top-Bar Utility Buttons (Mute, Restart, Pause)
+    const elapsedSec = Math.max(0, (state.simulationTimeMs || 0) / 1000);
+    const mins = Math.floor(elapsedSec / 60);
+    const secs = (elapsedSec % 60).toFixed(1).padStart(4, '0');
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#d8bfa6';
+    ctx.font = '700 13px Consolas, "Courier New", monospace';
+    ctx.fillText(`TIME ${String(mins).padStart(2, '0')}:${secs}`, 906, 40);
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#fff6e8';
-    ctx.font = '700 13px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(pauseManager.isPaused() ? 'PAUSED (P)' : 'PAUSE (P)', pb.x + pb.w / 2, pb.y + 25);
+    const muted = Boolean(context.settings?.muted);
+    this._drawTopBarButton(
+      ctx,
+      this.muteButtonRect,
+      muted ? 'UNMUTE' : 'MUTE (M)',
+      context.input.pointer,
+      muted
+    );
+    this._drawTopBarButton(
+      ctx,
+      this.restartButtonRect,
+      'RESTART',
+      context.input.pointer,
+      false
+    );
+    this._drawTopBarButton(
+      ctx,
+      this.pauseButtonRect,
+      pauseManager.isPaused() ? 'PAUSED (P)' : 'PAUSE (P)',
+      context.input.pointer,
+      pauseManager.isPaused()
+    );
 
     // 2. Navigation Feedback Toast (left under top bar)
     if (navStatus) {
@@ -488,6 +527,24 @@ export class Hud {
 
       this.pauseOptionRects.push({ id: opt.id, rect });
     });
+  }
+
+  _drawTopBarButton(ctx, rect, label, pointer, active = false) {
+    const hover = this._pointInRect(pointer.x, pointer.y, rect);
+    ctx.fillStyle = active
+      ? 'rgba(156, 88, 38, 0.92)'
+      : hover
+        ? 'rgba(92, 50, 24, 0.88)'
+        : 'rgba(34, 20, 14, 0.88)';
+    ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+    ctx.strokeStyle = hover || active ? '#ffbe73' : '#c88749';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff6e8';
+    ctx.font = '700 12px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(label, rect.x + rect.w / 2, rect.y + 25);
   }
 
   _pointInRect(px, py, rect) {

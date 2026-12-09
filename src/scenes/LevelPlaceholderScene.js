@@ -250,7 +250,13 @@ export class LevelPlaceholderScene {
       return;
     }
 
-    // HUD Pause Button or Pause Menu clicks
+    // Quick audio mute shortcut (M)
+    if (input.wasKeyPressed('KeyM')) {
+      context.settingsManager?.toggleMute();
+      context.audio?.playSelect();
+    }
+
+    // HUD Controls (Mute, Restart, Pause, Camera toolbar, Pause Menu)
     if (
       input.pointer.pressed &&
       this.hud.isPointInHudControls(input.pointer.x, input.pointer.y, this.pauseManager.isPaused())
@@ -268,6 +274,20 @@ export class LevelPlaceholderScene {
         onMenu: () => {
           context.audio?.playBack();
           sceneManager.switchTo('title');
+        },
+        onToggleMute: () => {
+          context.settingsManager?.toggleMute();
+          context.audio?.playSelect();
+        },
+        onCameraAction: (action) => {
+          if (action === 'zoom_in') {
+            this.camera.adjustZoom(config.CAMERA.ZOOM_STEP);
+          } else if (action === 'zoom_out') {
+            this.camera.adjustZoom(-config.CAMERA.ZOOM_STEP);
+          } else if (action === 'reset') {
+            this.camera.reset();
+          }
+          context.audio?.playSelect();
         },
       });
       this._syncPausedState(this.pauseManager.isPaused(), context);
@@ -755,6 +775,8 @@ export class LevelPlaceholderScene {
         stationManager: this.stationManager,
         machineManager: this.machineManager,
         hud: this.hud,
+        simulationTimeMs: this.simulationTimeMs,
+        cameraZoom: this.camera.zoom,
         resultsScreen: this.resultsScreen,
         outcomeSummary: this.activeLevelController
           ? {
