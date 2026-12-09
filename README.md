@@ -225,3 +225,27 @@ npx serve -l 8123
 ```
 
 Then open `http://localhost:8123` in any modern desktop or mobile browser.
+
+---
+
+## Testing Instructions
+
+### Browser Test Runner
+With the local static server running, open:
+- `http://localhost:8123/tests/testRunner.html`
+
+All **15 automated test suites (59 tests)** execute directly in the browser and display a pass/fail summary.
+
+### Headless CLI Runner (Node.js)
+```bash
+node tests/runTests.mjs
+```
+
+---
+
+## Future Improvements
+
+- Additional volcanic foundry challenge levels or custom sandbox RPM/vent presets.
+- Optional keyboard remap configuration saved in `localStorage`.
+- Exportable local best-time summary / speedrun split display per level.
+- Dedicated on-screen directional D-pad controls for mobile touch play.
