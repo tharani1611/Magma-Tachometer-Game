@@ -2,6 +2,7 @@ import { GearRoutingSystem } from '../game/gearRoutingSystem.js';
 import { SequenceManager } from '../game/sequenceManager.js';
 import { ChainReactionSystem, REACTION_STATE } from '../game/chainReactionSystem.js';
 import { LEVEL_OUTCOME } from './level1.js';
+import { drawBronzeButton, hitTestRect } from '../ui/uiComponents.js';
 
 /**
  * Level 3: Obsidian Clockwork Empire Controller.
@@ -230,7 +231,7 @@ export class Level3Controller {
     return false;
   }
 
-  render(ctx, pointer, logicalWidth, logicalHeight, playerController = null) {
+  render(ctx, pointer, logicalWidth, logicalHeight, playerController = null, { showOutcomeModal = true } = {}) {
     this.uiRects = {
       routeABtn: null,
       routeBBtn: null,
@@ -242,7 +243,7 @@ export class Level3Controller {
 
     this._renderClockworkPanel(ctx, pointer, playerController);
 
-    if (this.outcome !== LEVEL_OUTCOME.PLAYING) {
+    if (showOutcomeModal && this.outcome !== LEVEL_OUTCOME.PLAYING) {
       this._renderOutcomeModal(ctx, pointer, logicalWidth, logicalHeight);
     }
   }
@@ -296,21 +297,41 @@ export class Level3Controller {
     ctx.font = '600 11px Consolas, "Courier New", monospace';
     ctx.fillText(this.lastNetworkValidation.reason, x + 16, y + 120);
 
-    // Activation Sequence Status
+    // Activation Sequence Step Pills & Status
+    const seqSteps = [
+      { id: 'l3-fw-1', label: '1:WEST' },
+      { id: 'l3-fw-2', label: '2:NORTH' },
+      { id: 'l3-fw-3', label: '3:EAST' },
+    ];
+    seqSteps.forEach((step, idx) => {
+      const sx = x + 230 + idx * 56;
+      const sy = y + 129;
+      const done = this.sequence.completedSteps.includes(step.id);
+      const next = this.sequence.getNextExpectedId() === step.id;
+      ctx.fillStyle = done ? 'rgba(46, 110, 62, 0.85)' : next ? 'rgba(156, 88, 38, 0.85)' : 'rgba(30, 18, 14, 0.8)';
+      ctx.fillRect(sx, sy, 52, 16);
+      ctx.strokeStyle = done ? '#7ee787' : next ? '#ffbe73' : '#6e492e';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(sx, sy, 52, 16);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fff6e8';
+      ctx.font = '700 9px Consolas, "Courier New", monospace';
+      ctx.fillText(step.label, sx + 26, sy + 11);
+    });
+
+    ctx.textAlign = 'left';
+    ctx.font = '600 11px Consolas, "Courier New", monospace';
     ctx.fillStyle = this.sequence.lastError ? '#ff8c7a' : '#d8bfa6';
-    ctx.fillText(
-      `Seq (${this.sequence.completedSteps.length}/3): ${this.sequence.lastFeedback}`,
-      x + 16,
-      y + 140
-    );
+    const seqMsg = `Seq (${this.sequence.completedSteps.length}/3)`;
+    ctx.fillText(seqMsg, x + 16, y + 141);
 
     // Engage & Trigger Console Buttons
     const engBtn = { x: x + 16, y: y + 154, w: 184, h: 32 };
     const trgBtn = { x: x + 214, y: y + 154, w: 184, h: 32 };
     this.uiRects.engageBtn = engBtn;
     this.uiRects.triggerBtn = trgBtn;
-    this._drawBtn(ctx, engBtn, 'Engage Flywheel Step', pointer, atFlywheel);
-    this._drawBtn(ctx, trgBtn, 'Trigger Chain Reaction', pointer, atConsole);
+    this._drawBtn(ctx, engBtn, 'Engage Step (Enter/G)', pointer, atFlywheel);
+    this._drawBtn(ctx, trgBtn, 'Trigger Console (Enter/G)', pointer, atConsole);
 
     // Chain Reaction Progress
     ctx.textAlign = 'left';
@@ -368,24 +389,10 @@ export class Level3Controller {
   }
 
   _drawBtn(ctx, rect, label, pointer, enabled = true) {
-    const hovered = enabled && this._hit(pointer.x, pointer.y, rect);
-    ctx.fillStyle = !enabled
-      ? 'rgba(28, 18, 14, 0.6)'
-      : hovered
-        ? 'rgba(156, 88, 38, 0.92)'
-        : 'rgba(38, 22, 16, 0.9)';
-    ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
-    ctx.strokeStyle = !enabled ? 'rgba(140, 100, 70, 0.3)' : hovered ? '#ffbe73' : '#b8763e';
-    ctx.lineWidth = hovered ? 2 : 1.5;
-    ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = enabled ? '#fff6e8' : '#7a6252';
-    ctx.font = '600 11px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText(label, rect.x + rect.w / 2, rect.y + rect.h / 2 + 4);
+    drawBronzeButton(ctx, rect, label, pointer, { enabled, accent: false, fontSize: 11 });
   }
 
   _hit(px, py, rect) {
-    return Boolean(rect && px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h);
+    return hitTestRect(px, py, rect);
   }
 }
