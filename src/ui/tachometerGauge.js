@@ -44,6 +44,9 @@ export class MagmaTachometerGauge {
 
     const maxRpm = rpmController.maxRpm || 1300;
     const displayRpm = typeof smoothedRpm === 'number' ? smoothedRpm : rpmController.currentRpm;
+    const zone = rpmController.getZone();
+    const zoneColor = this.getZoneColor(zone);
+    const isHotZone = zone === 'REDLINE' || zone === 'CRITICAL';
 
     ctx.save();
 
@@ -52,9 +55,17 @@ export class MagmaTachometerGauge {
     ctx.beginPath();
     ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#c88749';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = isHotZone ? '#ff5f56' : '#c88749';
+    ctx.lineWidth = isHotZone ? 3 : 2.5;
     ctx.stroke();
+
+    if (isHotZone) {
+      ctx.strokeStyle = 'rgba(255, 77, 77, 0.35)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 9, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     // Background track arc
     ctx.strokeStyle = '#2d1c15';
@@ -112,18 +123,40 @@ export class MagmaTachometerGauge {
       ctx.stroke();
     }
 
-    // Simple needle baseline (will be enhanced with target/redline ticks & peak hold)
-    const needleAngle = this.rpmToAngle(displayRpm, maxRpm);
-    const zoneColor = this.getZoneColor(rpmController.getZone());
-    ctx.strokeStyle = zoneColor;
-    ctx.lineWidth = 2.5;
+    // Target RPM marker & Redline marker
+    const targetAngle = this.rpmToAngle(rpmController.targetRpm, maxRpm);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(
-      cx + Math.cos(needleAngle) * (radius - 10),
-      cy + Math.sin(needleAngle) * (radius - 10)
-    );
+    ctx.moveTo(cx + Math.cos(targetAngle) * (radius - 13), cy + Math.sin(targetAngle) * (radius - 13));
+    ctx.lineTo(cx + Math.cos(targetAngle) * (radius + 1), cy + Math.sin(targetAngle) * (radius + 1));
     ctx.stroke();
+
+    const redlineAngle = this.rpmToAngle(rpmController.redlineRpm, maxRpm);
+    ctx.strokeStyle = '#ff4d4d';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(redlineAngle) * (radius - 13), cy + Math.sin(redlineAngle) * (radius - 13));
+    ctx.lineTo(cx + Math.cos(redlineAngle) * (radius + 1), cy + Math.sin(redlineAngle) * (radius + 1));
+    ctx.stroke();
+
+    // Tapered tachometer needle with counterweight tail
+    const needleAngle = this.rpmToAngle(displayRpm, maxRpm);
+    const tipX = cx + Math.cos(needleAngle) * (radius - 9);
+    const tipY = cy + Math.sin(needleAngle) * (radius - 9);
+    const tailX = cx - Math.cos(needleAngle) * 8;
+    const tailY = cy - Math.sin(needleAngle) * 8;
+    const perpX = -Math.sin(needleAngle) * 2.5;
+    const perpY = Math.cos(needleAngle) * 2.5;
+
+    ctx.fillStyle = zoneColor;
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY);
+    ctx.lineTo(cx + perpX, cy + perpY);
+    ctx.lineTo(tailX, tailY);
+    ctx.lineTo(cx - perpX, cy - perpY);
+    ctx.closePath();
+    ctx.fill();
 
     ctx.fillStyle = '#f0b66d';
     ctx.beginPath();
