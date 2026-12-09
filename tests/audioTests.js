@@ -71,6 +71,7 @@ export function runAudioTests() {
   // 4. SettingsManager persistence
   test('SettingsManager updates and persists audio settings via StorageManager', () => {
     const storage = new StorageManager();
+    const prevSettings = storage.loadSettings();
     const am = new AudioManager();
     const sm = new SettingsManager(storage, am);
 
@@ -85,8 +86,8 @@ export function runAudioTests() {
     assertAlmostEqual(reloaded.sfxVolume, 0.7, 0.01, 'Persisted sfxVolume');
     assertEqual(reloaded.muted, true, 'Persisted muted');
 
-    // Restore unmuted default so user experience isn't left muted
-    sm.setMuted(false);
+    // Restore original persisted settings so running tests does not alter user preferences
+    storage.saveSettings(prevSettings);
   });
 
   return {
