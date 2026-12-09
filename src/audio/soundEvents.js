@@ -22,7 +22,10 @@ export const SOUND_EVENTS = Object.freeze({
   BASALT_CRUSTING: 'BASALT_CRUSTING',
   CRUST_FRACTURE: 'CRUST_FRACTURE',
   SHADOW_WARNING: 'SHADOW_WARNING',
+  BRIDGE_SHIFT: 'BRIDGE_SHIFT',
+  SHAFT_COUPLE: 'SHAFT_COUPLE',
   LEVEL_COMPLETE: 'LEVEL_COMPLETE',
+  LEVEL_FAILED: 'LEVEL_FAILED',
   FINAL_REACTOR_VICTORY: 'FINAL_REACTOR_VICTORY',
 });
 
@@ -47,7 +50,10 @@ export const SOUND_PROFILES = Object.freeze({
   BASALT_CRUSTING: { freq: 240, endFreq: 150, duration: 0.24, type: 'triangle', gain: 0.08, cooldownMs: 1200 },
   CRUST_FRACTURE: { freq: 390, endFreq: 120, duration: 0.25, type: 'square', gain: 0.09, cooldownMs: 1200 },
   SHADOW_WARNING: { freq: 290, endFreq: 210, duration: 0.24, type: 'sine', gain: 0.09, cooldownMs: 1400 },
+  BRIDGE_SHIFT: { freq: 150, endFreq: 260, duration: 0.28, type: 'triangle', gain: 0.08, cooldownMs: 250 },
+  SHAFT_COUPLE: { freq: 230, endFreq: 390, duration: 0.14, type: 'square', gain: 0.06, cooldownMs: 180 },
   LEVEL_COMPLETE: { freq: 440, endFreq: 880, duration: 0.45, type: 'triangle', gain: 0.12, cooldownMs: 2000 },
+  LEVEL_FAILED: { freq: 300, endFreq: 95, duration: 0.55, type: 'sawtooth', gain: 0.12, cooldownMs: 1500 },
   FINAL_REACTOR_VICTORY: { freq: 330, endFreq: 990, duration: 0.70, type: 'triangle', gain: 0.14, cooldownMs: 3000 },
 });
 
